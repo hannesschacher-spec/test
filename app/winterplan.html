@@ -169,11 +169,29 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:14px}
 .meals{display:grid;gap:14px}
 .meal h3{font-size:16px;display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
 .meal h3 span{font:500 13.5px Inter;color:var(--mut)}
-.fe{background:var(--surf);border-radius:12px;padding:9px 12px;margin-bottom:6px;font-size:14.5px}
-.fe .row{display:flex;justify-content:space-between;gap:10px}
-.fe .row .n{font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
-.fe .src{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;margin-top:4px}
-.fe .src button{border:0;background:none;color:var(--mut);font:600 13px Inter;cursor:pointer;padding:0}
+.mh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.mh b{font:800 16px Manrope}
+.mh span{font-size:13.5px;color:var(--mut);white-space:nowrap}
+.fe{background:var(--surf);border-radius:12px;margin-bottom:6px;font-size:14.5px}
+.fe summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 12px;cursor:pointer}
+.fe summary::-webkit-details-marker{display:none}
+.fe summary .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fe summary .k{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600;white-space:nowrap}
+.fe summary::after{content:"›";color:var(--mut);font-size:17px;transition:transform .2s}
+.fe[open] summary::after{transform:rotate(90deg)}
+.fe[open] summary .t{white-space:normal}
+.fe .body{padding:0 12px 10px}
+.fe .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.fe .it span:first-child{overflow-wrap:anywhere}
+.fe .it em{font-style:normal;color:var(--mut)}
+.fe .it .n{font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
+.fe .mac{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.fe .mac span{font-size:12.5px;background:var(--paper);border-radius:99px;padding:2px 9px;color:var(--mut)}
+.fe .del{border:0;background:none;color:var(--mut);font:600 13px Inter;cursor:pointer;padding:8px 0 0}
+.ctx{background:var(--surf);border-radius:12px;padding:10px 12px;margin:2px 0 12px;font-size:14px}
+.ctx .now{font-weight:600;margin-bottom:6px}
+.ctx .mchips{margin:6px 0 0}
+.ctx input[type=time]{width:auto;padding:5px 8px;font-size:15px;margin-left:6px}
 .mchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .mchips button{font:600 13.5px Inter;border:1px solid var(--line);background:var(--paper);color:var(--mut);border-radius:99px;padding:6px 12px;cursor:pointer}
 .mchips button.on{background:var(--moss);border-color:var(--moss);color:var(--paper)}
@@ -242,7 +260,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:14px}
         <div class="card"><div class="ct">Heute gegessen</div><div class="meals" id="fMeals"></div></div>
       </div>
       <div style="display:grid;gap:16px">
-        <div class="card"><div class="ct">Was könnte ich noch essen?</div><p class="note" style="margin:0 0 8px">Der Küchen-Coach schlägt Mahlzeiten vor, die zu deinen restlichen Makros passen – auf Wunsch nur mit dem, was du daheim hast.</p><label class="note" for="fPantry">Was hast du daheim? (optional)</label><textarea class="ftext" id="fPantry" style="min-height:56px;margin:4px 0 10px" placeholder="z. B. Eier, Haferflocken, Milch, Reis, Thunfisch, Tomaten, Käse"></textarea><button class="btn pri sm" id="fSug">Vorschläge holen</button><div id="fSugList"></div></div>
+        <div class="card"><div class="ct">Was könnte ich noch essen?</div><p class="note" style="margin:0 0 8px">Der Küchen-Coach schlägt Mahlzeiten vor, die zu deinen restlichen Makros passen – auf Wunsch nur mit dem, was du daheim hast.</p><div class="ctx" id="fCtx"></div><label class="note" for="fPantry">Was hast du daheim? (optional)</label><textarea class="ftext" id="fPantry" style="min-height:56px;margin:4px 0 10px" placeholder="z. B. Eier, Haferflocken, Milch, Reis, Thunfisch, Tomaten, Käse"></textarea><button class="btn pri sm" id="fSug">Vorschläge holen</button><div id="fSugList"></div></div>
         <div class="card"><div class="ct">Letzte 7 Tage</div><div class="wk7" id="fWeek"></div><p class="note" style="margin:8px 0 0">Balken = Kalorien (grün = Ziel erreicht) · Punkt = Eiweißziel geschafft</p></div>
       </div>
     </div>
@@ -613,8 +631,11 @@ function renderEssen(){
   $("fSum").innerHTML=`<div class="kc"><div><span class="big">${fmt(t.kcal)}</span> <span class="of">/ ${fmt(T.kcal)} kcal</span></div><span class="daytype ${T.train?"t":""}">${T.train?"Trainingstag":"Ruhetag"}</span></div>${bar(t.kcal,T.kcal)}<div class="note">${rest>0?`Noch ${fmt(rest)} kcal`:`${fmt(-rest)} kcal über dem Ziel`}</div>
   <div class="macros">${[["Eiweiß",t.p,T.p,"Eiweiß"],["Kohlenhydrate",t.c,T.c,"Kohlenh."],["Fett",t.f,T.f,"Fett"]].map(([n,v,g,sn])=>`<div class="macro"><div class="lbl"><span class="l">${n}</span><span class="s">${sn}</span></div><div class="val">${fmt(v)} g <span>/ ${fmt(g)} g</span></div>${bar(v,g)}</div>`).join("")}</div>`;
   $("fMeal").innerHTML=MEALS.map(m=>`<button type="button" class="${m===S.meal?"on":""}" data-m="${m}">${m}</button>`).join("");
-  $("fMeals").innerHTML=e.length?MEALS.filter(m=>e.some(x=>x.meal===m)).map(m=>{const xs=e.filter(x=>x.meal===m),kc=xs.reduce((a,x)=>a+(x.items||[]).reduce((b,i)=>b+(+i.kcal||0),0),0);
-    return `<div class="meal"><h3>${m}<span>${fmt(kc)} kcal</span></h3>${xs.map(x=>`<div class="fe">${(x.items||[]).map(i=>`<div class="row"><span>${esc(i.name)}${i.menge?` <span class="note">· ${esc(i.menge)}</span>`:""}</span><span class="n">${fmt(+i.kcal||0)} kcal · ${fmt(+i.p||0)} g E</span></div>`).join("")}<div class="src"><span>„${esc(x.text)}“</span>${S.canWrite?`<button data-fdel="${esc(x.id)}">Löschen</button>`:""}</div></div>`).join("")}</div>`}).join(""):'<div class="note">Noch nichts eingetragen.</div>';
+  const sum=xs=>xs.reduce((a,x)=>{(x.items||[]).forEach(i=>{a.kcal+=+i.kcal||0;a.p+=+i.p||0;a.c+=+i.c||0;a.f+=+i.f||0});return a},{kcal:0,p:0,c:0,f:0});
+  $("fMeals").innerHTML=e.length?MEALS.filter(m=>e.some(x=>x.meal===m)).map(m=>{const xs=e.filter(x=>x.meal===m),ms=sum(xs);
+    return `<div class="meal"><div class="mh"><b>${m}</b><span>${fmt(ms.kcal)} kcal · ${fmt(ms.p)} g Eiweiß</span></div>${xs.map(x=>{const s=sum([x]);
+      return `<details class="fe" data-fid="${esc(x.id)}" ${S.fopen===x.id?"open":""}><summary><span class="t">${esc(x.text)}</span><span class="k">${fmt(s.kcal)} kcal</span></summary><div class="body">${(x.items||[]).map(i=>`<div class="it"><span>${esc(i.name)}${i.menge?` <em>· ${esc(i.menge)}</em>`:""}</span><span class="n">${fmt(+i.kcal||0)} kcal</span></div>`).join("")}<div class="mac"><span>Eiweiß ${fmt(s.p)} g</span><span>Kohlenh. ${fmt(s.c)} g</span><span>Fett ${fmt(s.f)} g</span></div>${S.canWrite?`<button class="del" data-fdel="${esc(x.id)}">Eintrag löschen</button>`:""}</div></details>`}).join("")}</div>`}).join(""):'<div class="note">Noch nichts eingetragen.</div>';
+  if(document.activeElement?.id!=="fTT")renderCtx();
   if(document.activeElement!==$("fPantry"))$("fPantry").value=S.pantry||"";
   if(!(S.sugg&&S.sugg.k===k))$("fSugList").innerHTML="";
   else if(!$("fSugList").contains(document.activeElement)||!document.activeElement.matches("input"))$("fSugList").innerHTML=S.sugg.list.map((s,i)=>`<div class="sg"><div><b>${esc(s.titel)}</b>${s.zeit?` <span class="note">· ${esc(s.zeit)}</span>`:""}<div class="note">${esc(s.zutaten)}</div><div class="note">≈ ${fmt(+s.kcal||0)} kcal · ${fmt(+s.p||0)} g Eiweiß${s.warum?" · "+esc(s.warum):""}</div></div>
@@ -644,7 +665,12 @@ async function suggest(){
   const k=S.fsel,T=targets(k),t=totals(k),b=$("fSug");b.disabled=true;b.textContent="Denkt nach …";
   const eaten=((S.food[k]&&S.food[k].entries)||[]).map(x=>x.meal+": "+x.text).join("; ")||"noch nichts";
   const pantry=($("fPantry").value||"").trim().slice(0,500);savePantry(pantry);S.sopen=null;S.smiss=null;
-  try{const r=await sampleFn.json(`Du bist der Küchen-Coach von Hannes (23, Fußballer, Ziel Muskelaufbau, heute ${T.train?"Trainingstag":"Ruhetag"}). Uhrzeit: ${new Date().getHours()} Uhr. Heute gegessen: ${eaten}. Es fehlen noch ca. ${fmt(Math.max(0,T.kcal-t.kcal))} kcal, ${fmt(Math.max(0,T.p-t.p))} g Eiweiß, ${fmt(Math.max(0,T.c-t.c))} g Kohlenhydrate, ${fmt(Math.max(0,T.f-t.f))} g Fett. ${pantry?`WICHTIG: Er hat daheim nur: """${pantry}""". Verwende ausschließlich diese Zutaten plus Grundzutaten (Salz, Pfeffer, Gewürze, Öl, Wasser). Wenn damit kein Vorschlag möglich ist, sag es im Feld "warum".`:"Zutaten aus dem deutschen Supermarkt."} Schlage 3 einfache, leckere Mahlzeiten oder Snacks vor, die zur Uhrzeit passen, mit höchstens 20 Minuten Zubereitung. Eiweiß hat Priorität. Gib konkrete Mengen an und eine kurze Schritt-für-Schritt-Zubereitung (3–6 Schritte, je ein Satz). Antworte NUR mit einem JSON-Array: [{"titel":"…","zutaten":"250 g Magerquark, 50 g Haferflocken, 1 Banane","zeit":"5 Min.","schritte":["…","…"],"kcal":520,"p":38,"warum":"kurz, max. 8 Wörter"}]`,{modelTier:"quick",cache:false});
+  const I=trainInfo();
+  try{const r=await sampleFn.json(`Du bist der Küchen-Coach von Hannes (23, Fußballer, Ziel Muskelaufbau, heute ${T.train?"Trainingstag":"Ruhetag"}).
+UHRZEIT: ${I.now} Uhr → passende Mahlzeit: ${I.slot}. Schlage NUR Gerichte vor, die zu dieser Tageszeit passen (abends z. B. kein Müsli oder Frühstück, morgens kein Abendessen).
+TRAINING: ${I.desc}
+Regeln zum Timing: Training in weniger als 1 Stunde → nur ein kleiner, leicht verdaulicher Snack mit schnellen Kohlenhydraten (z. B. Banane, Toast mit Honig), kaum Fett und Ballaststoffe. Training in 1–3 Stunden → normale, gut verdauliche Mahlzeit mit vielen Kohlenhydraten und etwas Eiweiß, wenig Fett. Training gerade vorbei / schon erledigt → Regenerationsmahlzeit mit 30–40 g Eiweiß und reichlich Kohlenhydraten. Nach 21 Uhr → eiweißreich, nicht zu schwer (z. B. Magerquark). Im Feld "warum" kurz den Bezug zu Uhrzeit/Training nennen.
+Heute gegessen: ${eaten}. Es fehlen noch ca. ${fmt(Math.max(0,T.kcal-t.kcal))} kcal, ${fmt(Math.max(0,T.p-t.p))} g Eiweiß, ${fmt(Math.max(0,T.c-t.c))} g Kohlenhydrate, ${fmt(Math.max(0,T.f-t.f))} g Fett. ${pantry?`WICHTIG: Er hat daheim nur: """${pantry}""". Verwende ausschließlich diese Zutaten plus Grundzutaten (Salz, Pfeffer, Gewürze, Öl, Wasser). Wenn damit kein Vorschlag möglich ist, sag es im Feld "warum".`:"Zutaten aus dem deutschen Supermarkt."} Schlage 3 einfache, leckere Vorschläge für ${I.slot} vor, mit höchstens 20 Minuten Zubereitung. Eiweiß hat Priorität. Gib konkrete Mengen an und eine kurze Schritt-für-Schritt-Zubereitung (3–6 Schritte, je ein Satz). Antworte NUR mit einem JSON-Array: [{"titel":"…","zutaten":"250 g Magerquark, 50 g Haferflocken, 1 Banane","zeit":"5 Min.","schritte":["…","…"],"kcal":520,"p":38,"warum":"kurz, max. 8 Wörter"}]`,{modelTier:"quick",cache:false});
     S.sugg={k,pantry,list:(Array.isArray(r)?r:[]).slice(0,4).map(cleanSug)}}
   catch(err){$("fNote").textContent="Vorschläge gerade nicht möglich – bitte nochmal."}
   b.disabled=false;b.textContent="Neue Vorschläge";renderEssen();
@@ -653,9 +679,23 @@ $("fForm").addEventListener("submit",e=>{e.preventDefault();addFood($("fText").v
 $("fText").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("fForm").requestSubmit()}});
 $("fMeal").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b){S.meal=b.dataset.m;renderEssen()}});
 $("fSug").addEventListener("click",suggest);
+// Kontext für Vorschläge: Uhrzeit + Training
+S.tstate={};S.ttime={};
+function slotFor(h){return h<5?"Spätsnack":h<10?"Frühstück":h<11.5?"Vormittags-Snack":h<14.5?"Mittagessen":h<17.5?"Nachmittags-Snack":h<21?"Abendessen":"Spätsnack"}
+function trainAuto(){const d=days()[TODAY],work=d?(d.items||[]).filter(i=>i.kind==="kraft"||i.kind==="lauf"):[];if(!work.length)return "keins";return logsOn(TODAY).some(l=>work.some(i=>i.u===l.exercise))?"danach":"kommt"}
+function trainInfo(){const d=days()[TODAY],st=S.tstate[TODAY]||trainAuto(),tt=S.ttime[TODAY]||"",now=new Date(),h=now.getHours()+now.getMinutes()/60;let diff=null;
+  if(st==="kommt"&&tt){const [a,b]=tt.split(":").map(Number);diff=a+b/60-h}
+  const name=d&&(d.items||[]).some(i=>i.kind==="kraft"||i.kind==="lauf")?d.einheit:"Training";
+  let desc=st==="keins"?"Heute kein Training (Ruhetag).":st==="danach"?`Training (${name}) ist heute schon erledigt – jetzt Regeneration.`:diff!=null?(diff>0?`Training (${name}) startet in ca. ${diff<1?Math.round(diff*60)+" Minuten":dez(diff.toFixed(1))+" Stunden"} (um ${tt} Uhr).`:`Training (${name}) läuft gerade oder ist gerade vorbei (geplant ${tt} Uhr) – Regeneration.`):`Training (${name}) kommt heute noch, Uhrzeit unbekannt.`;
+  return {st,tt,diff,desc,now:pad(now.getHours())+":"+pad(now.getMinutes()),slot:slotFor(h)}}
+function renderCtx(){const I=trainInfo();
+  $("fCtx").innerHTML=`<div class="now">Jetzt ${I.now} Uhr · passend: ${esc(I.slot)}</div><div>${esc(I.desc)}</div><div class="mchips" id="fTS">${[["kommt","Training kommt noch"],["danach","Schon trainiert"],["keins","Kein Training"]].map(([v,l])=>`<button type="button" class="${I.st===v?"on":""}" data-ts="${v}">${l}</button>`).join("")}</div>${I.st==="kommt"?`<label class="note" style="display:block;margin-top:8px">Training um <input type="time" id="fTT" value="${esc(I.tt)}"></label>`:""}`}
 function cleanSug(s){return {titel:String(s&&s.titel||""),zutaten:String(s&&s.zutaten||""),zeit:String(s&&s.zeit||""),schritte:Array.isArray(s&&s.schritte)?s.schritte.slice(0,8).map(x=>String(x)):[],kcal:+(s&&s.kcal)||0,p:+(s&&s.p)||0,warum:String(s&&s.warum||"")}}
 let pantryT=null;function savePantry(v){if(v===S.pantry)return;S.pantry=v;clearTimeout(pantryT);pantryT=setTimeout(()=>{db&&db.doc("kitchen/main").set({vorrat:v}).catch(()=>{})},600)}
 $("fPantry").addEventListener("change",e=>savePantry(e.target.value.trim().slice(0,500)));
+$("fCtx").addEventListener("click",e=>{const b=e.target.closest("[data-ts]");if(!b)return;S.tstate[TODAY]=b.dataset.ts;renderCtx()});
+$("fCtx").addEventListener("change",e=>{if(e.target.id==="fTT"){S.ttime[TODAY]=e.target.value;renderCtx()}});
+$("fMeals").addEventListener("toggle",e=>{if(e.target.matches(".fe")){if(e.target.open)S.fopen=e.target.dataset.fid;else if(S.fopen===e.target.dataset.fid)S.fopen=null}},true);
 async function adjust(i,missing){
   const s=S.sugg.list[i];if(!s||s.busy||!missing.trim())return;s.busy=true;renderEssen();
   try{const r=await sampleFn.json(`Du bist der Küchen-Coach von Hannes (Fußballer, Muskelaufbau). Dieses Rezept wurde vorgeschlagen: ${JSON.stringify({titel:s.titel,zutaten:s.zutaten,schritte:s.schritte})}. Ihm fehlt: """${missing.slice(0,200)}""".${S.sugg.pantry?` Er hat daheim: """${S.sugg.pantry}""".`:""} Passe das Rezept an: ersetze die fehlenden Zutaten durch sinnvolle Alternativen, die er wahrscheinlich hat (oder lass sie weg), und halte Kalorien und Eiweiß möglichst ähnlich. Antworte NUR mit einem JSON-Objekt: {"titel":"…","zutaten":"…","zeit":"…","schritte":["…"],"kcal":0,"p":0,"warum":"was du ersetzt hast, max. 10 Wörter"}`,{modelTier:"quick",cache:false});
