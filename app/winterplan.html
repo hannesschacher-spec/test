@@ -195,6 +195,10 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:14px}
 .mchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .mchips button{font:600 13.5px Inter;border:1px solid var(--line);background:var(--paper);color:var(--mut);border-radius:99px;padding:6px 12px;cursor:pointer}
 .mchips button.on{background:var(--moss);border-color:var(--moss);color:var(--paper)}
+.photo{margin-top:10px}.phead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pprev{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start;background:var(--surf);border-radius:12px;padding:10px;margin-top:10px}
+.pprev img{width:72px;height:72px;object-fit:cover;border-radius:10px}
+.pprev .mchips{margin:4px 0 0}.pprev button.x{border:0;background:none;color:var(--mut);font:600 13px Inter;cursor:pointer;padding:4px 0 0}
 .ftext{width:100%;font:16px/1.4 Inter;padding:11px 13px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);resize:vertical;min-height:70px}
 .sg{background:var(--surf);border-radius:12px;padding:10px 12px;margin-top:8px}
 .sg .row{display:flex;justify-content:space-between;gap:10px;align-items:start}
@@ -263,6 +267,7 @@ body.setupmode .tabbar,body.setupmode header{display:none}
         <div class="card">
           <div class="ct">Küchen-Coach · Essen eintragen</div>
           <form id="fForm"><textarea class="ftext" id="fText" placeholder="Schreib einfach, was du gegessen hast – z. B. 3 Eier, 1 Scheibe Vollkornbrot, 1 Banane"></textarea>
+          <div class="photo" id="fPhoto" hidden><div class="phead"><label class="btn sm" for="fFile"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto aufnehmen oder wählen</label><input type="file" id="fFile" accept="image/*" hidden></div><div id="fPhPrev"></div></div>
           <div class="mchips" id="fMeal"></div>
           <div class="btns" style="margin-top:4px"><button class="btn pri" id="fAdd">Eintragen</button><span class="note" id="fNote"></span></div></form>
         </div>
@@ -639,6 +644,7 @@ function renderEssen(){
   $("fTitle").textContent=k===TODAY?"Essen · heute":"Essen · "+short(k);
   $("fSum").innerHTML=`<div class="kc"><div><span class="big">${fmt(t.kcal)}</span> <span class="of">/ ${fmt(T.kcal)} kcal</span></div><span class="daytype ${T.train?"t":""}">${T.train?"Trainingstag":"Ruhetag"}</span></div>${bar(t.kcal,T.kcal)}<div class="note">${rest>0?`Noch ${fmt(rest)} kcal`:`${fmt(-rest)} kcal über dem Ziel`}</div>
   <div class="macros">${[["Eiweiß",t.p,T.p,"Eiweiß"],["Kohlenhydrate",t.c,T.c,"Kohlenh."],["Fett",t.f,T.f,"Fett"]].map(([n,v,g,sn])=>`<div class="macro"><div class="lbl"><span class="l">${n}</span><span class="s">${sn}</span></div><div class="val">${fmt(v)} g <span>/ ${fmt(g)} g</span></div>${bar(v,g)}</div>`).join("")}</div>`;
+  renderPhoto();
   $("fMeal").innerHTML=MEALS.map(m=>`<button type="button" class="${m===S.meal?"on":""}" data-m="${m}">${m}</button>`).join("");
   const sum=xs=>xs.reduce((a,x)=>{(x.items||[]).forEach(i=>{a.kcal+=+i.kcal||0;a.p+=+i.p||0;a.c+=+i.c||0;a.f+=+i.f||0});return a},{kcal:0,p:0,c:0,f:0});
   $("fMeals").innerHTML=e.length?MEALS.filter(m=>e.some(x=>x.meal===m)).map(m=>{const xs=e.filter(x=>x.meal===m),ms=sum(xs);
@@ -669,6 +675,30 @@ async function addFood(text,meal){
   }catch(err){$("fNote").textContent=err&&err.code==="not_granted"?"Du hast den Küchen-Coach für diese App nicht erlaubt.":err&&err.code==="rate_limited"?"Gerade zu viele Anfragen – gleich nochmal versuchen.":"Das hat nicht geklappt – bitte nochmal senden."}
   fbusy=false;renderEssen();
 }
+// ---------- Foto ----------
+S.photo=null;S.pmode="meal";let imgOK=false;
+const PMODES=[["meal","Mahlzeit"],["label","Nährwerttabelle"],["pack","Verpackung / Barcode"]];
+function renderPhoto(){$("fPhoto").hidden=!imgOK;const ph=S.photo;
+  $("fText").placeholder=ph?(S.pmode==="meal"?"Optional: z. B. großer Teller, ohne Soße":"Wie viel hast du gegessen? z. B. 150 g, halbe Packung, 2 Riegel"):"Schreib einfach, was du gegessen hast – z. B. 3 Eier, 1 Scheibe Vollkornbrot, 1 Banane";
+  if(!ph){$("fPhPrev").innerHTML="";return}
+  if(!$("fPhPrev").querySelector("img")||$("fPhPrev").dataset.u!==ph.url){$("fPhPrev").dataset.u=ph.url;$("fPhPrev").innerHTML=`<div class="pprev"><img alt="Foto" src="${esc(ph.url)}"><div><div class="note">Was ist auf dem Foto?</div><div class="mchips" id="fPMode"></div><button type="button" class="x" id="fPX">Foto entfernen</button></div></div>`}
+  $("fPMode").innerHTML=PMODES.map(([v,l])=>`<button type="button" class="${S.pmode===v?"on":""}" data-pm="${v}">${l}</button>`).join("")}
+$("fFile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(S.photo)URL.revokeObjectURL(S.photo.url);S.photo={file:f,url:URL.createObjectURL(f)};e.target.value="";renderPhoto();$("fText").focus()});
+$("fPhPrev").addEventListener("click",e=>{const b=e.target.closest("[data-pm]");if(b){S.pmode=b.dataset.pm;renderPhoto();return}if(e.target.id==="fPX"){URL.revokeObjectURL(S.photo.url);S.photo=null;renderPhoto()}});
+async function addPhoto(note,meal){
+  if(fbusy||!S.photo)return;if(!sampleFn||!sampleFn.json){$("fNote").textContent="Der Küchen-Coach ist in dieser Ansicht nicht verfügbar.";return}
+  fbusy=true;$("fNote").textContent="";renderEssen();const k=S.fsel,mode=S.pmode,n=String(note||"").trim().slice(0,200);
+  const task={meal:`Auf dem Foto ist eine Mahlzeit. Erkenne die einzelnen Lebensmittel und schätze die Mengen anhand typischer Teller- und Portionsgrößen.${n?` Hinweis des Nutzers: """${n}""".`:""}`,
+    label:`Auf dem Foto ist eine Nährwerttabelle (ggf. mit Produktname). Lies die Werte pro 100 g/ml und, falls angegeben, pro Portion genau ab. Gegessene Menge laut Nutzer: """${n||"nicht angegeben"}""". Ohne Mengenangabe: eine Portion laut Packung, sonst 100 g. Berechne Kalorien und Makros für die gegessene Menge. Ist keine Tabelle lesbar, gib items:[] und einen hinweis zurück.`,
+    pack:`Auf dem Foto ist eine Verpackung, ein Barcode oder QR-Code. Erkenne das Produkt (Marke, Sorte) am Aufdruck und nutze die typischen Nährwerte dieses Produkts. Gegessene Menge laut Nutzer: """${n||"nicht angegeben"}""" (ohne Angabe: eine übliche Portion). Ist nur ein Barcode/QR-Code ohne erkennbares Produkt zu sehen, gib items:[] und als hinweis zurück, dass er die Vorderseite oder die Nährwerttabelle fotografieren soll.`}[mode];
+  try{const r=await sampleFn.json(`Du bist der Küchen-Coach einer Kalorien-App. ${task} Antworte NUR mit JSON: {"items":[{"name":"…","menge":"…","kcal":0,"p":0,"c":0,"f":0}],"hinweis":"optional, kurz"} – p = Eiweiß g, c = Kohlenhydrate g, f = Fett g, ganze Zahlen.`,{modelTier:"default",images:[S.photo.file]});
+    const items=(r&&Array.isArray(r.items)?r.items:[]).slice(0,25).map(i=>({name:String(i.name||"?").slice(0,80),menge:String(i.menge||"").slice(0,40),kcal:Math.max(0,Math.round(+i.kcal||0)),p:Math.max(0,Math.round(+i.p||0)),c:Math.max(0,Math.round(+i.c||0)),f:Math.max(0,Math.round(+i.f||0))}));
+    if(!items.length){$("fNote").textContent=(r&&r.hinweis)?String(r.hinweis):"Auf dem Foto konnte ich nichts erkennen – versuch ein schärferes Foto."}
+    else{const label={meal:"Foto Mahlzeit",label:"Foto Nährwerte",pack:"Foto Verpackung"}[mode];const e=[...((S.food[k]&&S.food[k].entries)||[]),{id:Date.now().toString(36),meal,text:(label+": "+items.map(i=>i.name).join(", ")+(n?" ("+n+")":"")).slice(0,300),items,ts:new Date().toISOString(),foto:mode}];
+      await saveFood(k,e);URL.revokeObjectURL(S.photo.url);S.photo=null;$("fText").value="";toast(`Eingetragen: ${fmt(items.reduce((a,i)=>a+i.kcal,0))} kcal`+(r.hinweis?" · "+String(r.hinweis).slice(0,80):""))}
+  }catch(err){$("fNote").textContent={not_granted:"Du hast den Küchen-Coach für diese App nicht erlaubt.",rate_limited:"Gerade zu viele Anfragen – gleich nochmal versuchen.",image_rejected:"Dieses Bild geht nicht – bitte ein JPG/PNG-Foto nehmen.",images_unavailable:"Fotos gehen in dieser Ansicht nicht – bitte als Text eintragen."}[err&&err.code]||"Das hat nicht geklappt – bitte nochmal senden."}
+  fbusy=false;renderEssen();
+}
 async function suggest(){
   if(!sampleFn||!sampleFn.json){$("fNote").textContent="Der Küchen-Coach ist in dieser Ansicht nicht verfügbar.";return}
   const k=S.fsel,T=targets(k),t=totals(k),b=$("fSug");b.disabled=true;b.textContent="Denkt nach …";
@@ -684,7 +714,7 @@ Heute gegessen: ${eaten}. Es fehlen noch ca. ${fmt(Math.max(0,T.kcal-t.kcal))} k
   catch(err){$("fNote").textContent="Vorschläge gerade nicht möglich – bitte nochmal."}
   b.disabled=false;b.textContent="Neue Vorschläge";renderEssen();
 }
-$("fForm").addEventListener("submit",e=>{e.preventDefault();addFood($("fText").value,S.meal)});
+$("fForm").addEventListener("submit",e=>{e.preventDefault();if(S.photo)addPhoto($("fText").value,S.meal);else addFood($("fText").value,S.meal)});
 $("fText").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("fForm").requestSubmit()}});
 $("fMeal").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b){S.meal=b.dataset.m;renderEssen()}});
 $("fSug").addEventListener("click",suggest);
@@ -847,7 +877,7 @@ render();
   col("food").onSnapshot(s=>{S.food={};s.docs.forEach(d=>{const x=d.data();S.food[x.date||d.id]=x});if(S.tab==="essen")renderEssen()},fail);
   col("body").orderBy("date").onSnapshot(s=>{S.body=s.docs.map(d=>d.data());if(S.tab==="verlauf")renderVerlauf()},fail);
   col("tests").onSnapshot(s=>{S.tests=s.docs.map(d=>({...d.data(),id:d.id}));if(S.tab==="tests"&&!document.activeElement?.dataset?.t)renderTests()},fail);
-  claude.use("sample").then(f=>{sampleFn=f;if(!f)$("chatNote").textContent="Der Coach-Chat ist in dieser Ansicht nicht verfügbar."});
+  claude.use("sample").then(f=>{sampleFn=f;if(f&&f.limits)f.limits().then(l=>{imgOK=!!(l&&l.images);if(S.tab==="essen")renderPhoto()}).catch(()=>{});if(!f)$("chatNote").textContent="Der Coach-Chat ist in dieser Ansicht nicht verfügbar."});
   dref("chat/main").onSnapshot(s=>{if(busy)return;const m=s.exists?(s.data().messages||[]):[];S.chat=m.map(x=>({role:x.role,content:x.content}));if(S.tab==="coach")renderChat()},fail);
   dref("prefs/main").onSnapshot(s=>{S.notes=s.exists?(s.data().notes||[]):[];if(S.tab==="coach")renderChat()},fail);
 })();
