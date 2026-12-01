@@ -161,6 +161,8 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:14px}
 .macro .lbl{font-size:13.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .macro .val{font-family:Manrope;font-weight:800;font-size:19px;color:var(--ink);margin-top:2px}
 .macro .val span{font:500 13px Inter;color:var(--mut);white-space:nowrap}
+.macro .lbl .s{display:none}
+@media(max-width:430px){.macro .lbl .l{display:none}.macro .lbl .s{display:inline}}
 .macro .bar{height:8px;margin:6px 0 0}
 .daytype{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--surf2);color:var(--moss)}
 .daytype.t{background:var(--apribg);color:var(--apri)}
@@ -604,7 +606,7 @@ function renderEssen(){
   const k=S.fsel,T=targets(k),t=totals(k),e=(S.food[k]&&S.food[k].entries)||[],rest=T.kcal-t.kcal;
   $("fTitle").textContent=k===TODAY?"Essen · heute":"Essen · "+short(k);
   $("fSum").innerHTML=`<div class="kc"><div><span class="big">${fmt(t.kcal)}</span> <span class="of">/ ${fmt(T.kcal)} kcal</span></div><span class="daytype ${T.train?"t":""}">${T.train?"Trainingstag":"Ruhetag"}</span></div>${bar(t.kcal,T.kcal)}<div class="note">${rest>0?`Noch ${fmt(rest)} kcal`:`${fmt(-rest)} kcal über dem Ziel`}</div>
-  <div class="macros">${[["Eiweiß",t.p,T.p],["Kohlenhydrate",t.c,T.c],["Fett",t.f,T.f]].map(([n,v,g])=>`<div class="macro"><div class="lbl">${n}</div><div class="val">${fmt(v)} g <span>/ ${fmt(g)} g</span></div>${bar(v,g)}</div>`).join("")}</div>`;
+  <div class="macros">${[["Eiweiß",t.p,T.p,"Eiweiß"],["Kohlenhydrate",t.c,T.c,"Kohlenh."],["Fett",t.f,T.f,"Fett"]].map(([n,v,g,sn])=>`<div class="macro"><div class="lbl"><span class="l">${n}</span><span class="s">${sn}</span></div><div class="val">${fmt(v)} g <span>/ ${fmt(g)} g</span></div>${bar(v,g)}</div>`).join("")}</div>`;
   $("fMeal").innerHTML=MEALS.map(m=>`<button type="button" class="${m===S.meal?"on":""}" data-m="${m}">${m}</button>`).join("");
   $("fMeals").innerHTML=e.length?MEALS.filter(m=>e.some(x=>x.meal===m)).map(m=>{const xs=e.filter(x=>x.meal===m),kc=xs.reduce((a,x)=>a+(x.items||[]).reduce((b,i)=>b+(+i.kcal||0),0),0);
     return `<div class="meal"><h3>${m}<span>${fmt(kc)} kcal</span></h3>${xs.map(x=>`<div class="fe">${(x.items||[]).map(i=>`<div class="row"><span>${esc(i.name)}${i.menge?` <span class="note">· ${esc(i.menge)}</span>`:""}</span><span class="n">${fmt(+i.kcal||0)} kcal · ${fmt(+i.p||0)} g E</span></div>`).join("")}<div class="src"><span>„${esc(x.text)}“</span>${S.canWrite?`<button data-fdel="${esc(x.id)}">Löschen</button>`:""}</div></div>`).join("")}</div>`}).join(""):'<div class="note">Noch nichts eingetragen.</div>';
