@@ -257,6 +257,14 @@ const TIPS={
  "Einbein-Kniebeuge auf Bank":["Auf einem Bein vor der Bank stehen","Langsam hinsetzen, Knie stabil über dem Fuß","Ohne Schwung aufstehen, links genauso sauber wie rechts","single leg box squat"],
  "Sprunggelenk-Prehab":["Wackelbrett: Knie leicht gebeugt, Blick nach vorne","Eversion: Fuß gegen das Band nach außen drehen","Hop & Stick: landen und 2 s ganz ruhig stehen","ankle stability exercises"],
  "Stabi-Zirkel":["Jede Übung sauber vor lange","Rumpf fest, ruhig weiteratmen","Einbeinstand mit geschlossenen Augen = Bonus fürs Sprunggelenk","core stability football"],
+ "Kontrast-Sprünge":["Nach dem schweren Kniebeugensatz 3–4 Min. Pause – nicht sofort springen","Dann 3 maximale Strecksprünge, jeder einzeln mit voller Absicht","Weich landen, kurz neu ausrichten – Qualität vor Tempo","contrast training squat jump"],
+ "Beinpresse":["Füße schulterbreit mittig auf der Platte","Tief gehen, aber unterer Rücken bleibt am Polster","Knie nicht ganz durchstrecken, kontrolliert ablassen","leg press technik"],
+ "Schrägbankdrücken Kurzhantel":["Bank auf ca. 30°, Schulterblätter zusammen","Hanteln tief bis neben die Brust, Ellbogen ~45°","Oben nicht zusammenschlagen, Spannung halten","incline dumbbell press"],
+ "Latzug eng":["Brust raus, leicht nach hinten lehnen","Griff zur oberen Brust ziehen, Ellbogen nach unten","Oben ganz strecken, kein Schwung","close grip lat pulldown"],
+ "Beinbeuger Maschine":["Knie auf Höhe der Drehachse","Kräftig beugen, oben kurz halten","3 s langsam ablassen – das schützt die Hamstrings","lying leg curl"],
+ "Seitheben":["Leicht vorgebeugt, Arme minimal gebeugt","Bis Schulterhöhe heben, Daumen leicht nach unten","Leichtes Gewicht, kein Schwung – brennen ist gewollt","lateral raise technik"],
+ "Arm-Supersatz":["Bizeps-Curls: Ellbogen am Körper, langsam ablassen","Direkt danach Trizeps am Kabel: Ellbogen fixiert, unten ganz strecken","Ohne Pause zwischen den beiden Übungen, dann 60–90 s Pause","biceps triceps superset"],
+ "Schulterdrücken Kurzhantel":["Sitzend, Rücken an der Lehne, Bauch fest","Hanteln von Kinnhöhe gerade nach oben","Nicht ins Hohlkreuz – lieber etwas leichter","seated dumbbell shoulder press"],
  "Lauf locker":["Tempo, bei dem du dich noch unterhalten kannst","Lieber langsamer als zu schnell","Ohne Uhr: durch die Nase atmen können","easy run"],
  "Lauf intensiv":["Gut aufwärmen, Steigerungen einbauen","Intervalle gleichmäßig – das letzte ist das schnellste","Sprints nur mit voller Pause","4x4 interval training"]
 };
@@ -371,7 +379,7 @@ $("today").addEventListener("submit",async e=>{
 });
 
 // ---------- Pausen-Timer ----------
-const restFor=u=>/^Kniebeuge$|Kreuzheben|Bankdrücken/.test(u)?150:/Sprünge|Jumps|Slams|schnell/.test(u)?90:75;
+const restFor=u=>/^Kniebeuge$|Kreuzheben|^Bankdrücken/.test(u)?150:/Kontrast/.test(u)?120:/Sprünge|Jumps|Slams|schnell/.test(u)?90:75;
 let T={end:0,iv:null,lbl:"",osc:[]},actx=null;
 function beepAt(sec){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();for(const dt of [0,0.35]){const t=actx.currentTime+sec+dt,o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+0.32);T.osc.push(o)}}catch(_){}}
 function clearBeeps(){T.osc.forEach(o=>{try{o.stop()}catch(_){}});T.osc=[]}
