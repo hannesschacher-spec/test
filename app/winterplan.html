@@ -129,6 +129,8 @@ h3.sub{font-size:19px;font-weight:800;margin:28px 0 12px}
 .know .card h3{font-size:18px;margin-bottom:6px}
 .know .card p,.know .card li{font-size:15px}
 .know .card ul{margin:6px 0 0;padding-left:18px}
+body.nofb .fb{display:none}body:not(.nofb) .fit{display:none}
+body.goal-lose .g-gain{display:none}body:not(.goal-lose) .g-lose{display:none}
 .know .lead{grid-column:1/-1;background:var(--apribg)}
 details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:14px}
 .chatwrap{max-width:760px;margin:0 auto}
@@ -337,16 +339,24 @@ body.setupmode .tabbar,body.setupmode header{display:none}
         <p>Vor dem Schlafen: 250 g Magerquark – das langsame Eiweiß arbeitet über Nacht.</p></details>
       <details><summary>Rund ums Training</summary>
         <ul><li><b>2–3 h vorher:</b> normale Mahlzeit mit Kohlenhydraten + Eiweiß (z. B. Reis, Hähnchen, Gemüse).</li><li><b>30–60 Min. vorher, falls hungrig:</b> Banane oder Toast mit Honig – leicht verdaulich.</li><li><b>Danach (innerhalb ~2 h):</b> 30–40 g Eiweiß + Kohlenhydrate, z. B. Quark mit Haferflocken und Obst.</li><li><b>Vor Sprints/Intervallen</b> nichts Schweres oder sehr Fettiges.</li></ul></details>
-      <details><summary>Viele Kalorien schaffen, ohne zu stopfen</summary>
+      <details class="g-gain"><summary>Viele Kalorien schaffen, ohne zu stopfen</summary>
         <ul><li>Haferflocken mit Vollmilch, Nüssen und Banane zum Frühstück (~800 kcal)</li><li>Erdnussmus aufs Brot oder in den Quark</li><li>Größere Portion Reis/Nudeln/Kartoffeln mittags und abends</li><li>Ein Esslöffel Olivenöl über Nudeln oder Gemüse (+120 kcal)</li><li>Selbstgemachter Shake: Milch, Haferflocken, Banane, Erdnussmus, Whey (~700 kcal)</li><li>Nüsse und Trockenobst als Snack</li></ul></details>
-      <details><summary>Beispieltag (Trainingstag, Beispiel ~3.300 kcal, ~175 g Eiweiß)</summary>
+      <details class="g-gain"><summary>Beispieltag (Trainingstag, Beispiel ~3.300 kcal, ~175 g Eiweiß)</summary>
         <div class="scroll"><table><thead><tr><th>Mahlzeit</th><th>Was</th><th>kcal</th><th>Eiweiß</th></tr></thead><tbody>
         <tr><td>Frühstück</td><td>100 g Haferflocken, 300 ml Milch, 1 Banane, 20 g Nüsse</td><td class="n">~780</td><td class="n">25 g</td></tr>
         <tr><td>Snack</td><td>3 Eier, 2 Scheiben Vollkornbrot</td><td class="n">~460</td><td class="n">28 g</td></tr>
         <tr><td>Mittag</td><td>150 g Hähnchen, 125 g Reis (roh), Gemüse, 1 EL Öl</td><td class="n">~780</td><td class="n">45 g</td></tr>
         <tr><td>Nach dem Training</td><td>250 g Magerquark, 50 g Haferflocken, Beeren, Honig</td><td class="n">~520</td><td class="n">38 g</td></tr>
         <tr><td>Abend</td><td>125 g Nudeln (roh), 150 g Rinderhack, Tomatensoße</td><td class="n">~800</td><td class="n">42 g</td></tr></tbody></table></div><p class="note">Ruhetag: Nachmittags-Snack weglassen oder kleinere Portionen Kohlenhydrate.</p></details>
-      <details><summary>Woran du merkst, ob es passt</summary>
+      <details class="g-lose"><summary>Abnehmen ohne Hunger</summary><ul><li>Zu jeder Mahlzeit Eiweiß: Skyr, Magerquark, Eier, Hähnchen, Linsen, Tofu, Feta.</li><li>Halber Teller Gemüse oder Salat – viel Volumen, wenig Kalorien.</li><li>Kalorien nicht trinken: Wasser, Tee, Kaffee, Light-Getränke.</li><li>Schoki einplanen statt verbieten, z. B. 2–3 Stück nach dem Abendessen – Verbote halten selten.</li><li>Langsam essen, nicht zu lange hungrig werden – Heißhunger kommt oft nach zu wenig Eiweiß.</li></ul></details>
+      <details class="g-lose"><summary>Beispieltag (~1.800 kcal, ~125 g Eiweiß, ohne Fisch und Nüsse)</summary><div class="scroll"><table><thead><tr><th>Mahlzeit</th><th>Was</th><th>kcal</th><th>Eiweiß</th></tr></thead><tbody>
+        <tr><td>Frühstück</td><td>250 g Skyr, 40 g Haferflocken, Beeren</td><td class="n">~380</td><td class="n">32 g</td></tr>
+        <tr><td>Mittag</td><td>Linsen-Gemüse-Bowl mit 60 g Reis (roh), 30 g Feta</td><td class="n">~550</td><td class="n">28 g</td></tr>
+        <tr><td>Snack</td><td>Protein-Pudding, 1 Apfel</td><td class="n">~230</td><td class="n">20 g</td></tr>
+        <tr><td>Abend</td><td>150 g Hähnchen, 250 g Kartoffeln, Ofengemüse</td><td class="n">~520</td><td class="n">43 g</td></tr>
+        <tr><td>Genuss</td><td>20 g Schokolade</td><td class="n">~110</td><td class="n">1 g</td></tr></tbody></table></div><p class="note">An Ruhetagen die Kohlenhydrat-Portion (Reis, Kartoffeln) etwas kleiner.</p></details>
+      <details class="g-lose"><summary>Woran du merkst, ob es passt</summary><ul><li><b>Passt:</b> −0,25–0,5 kg pro Woche im Wochenschnitt, Kraft bleibt gleich oder steigt, du schläfst gut.</li><li><b>Zu wenig gegessen:</b> ständig müde, Kraft sinkt, schlechter Schlaf, starker Heißhunger → 150–200 kcal mehr.</li><li><b>Stagniert 2–3 Wochen:</b> 150 kcal weniger oder mehr Schritte im Alltag.</li><li>Umfang (z. B. Oberschenkel) zusätzlich messen – oft ändert er sich, bevor die Waage es zeigt.</li></ul></details>
+      <details class="g-gain"><summary>Woran du merkst, ob es passt</summary>
         <ul><li><b>Passt:</b> Gewicht +0,25–0,5 kg pro Woche, Kraft steigt, du schläfst gut.</li><li><b>Zu wenig:</b> Gewicht bleibt gleich, Kraft stagniert, oft müde oder schlapp im Training, Heißhunger abends → +200–300 kcal (z. B. ein Shake).</li><li><b>Zu viel:</b> mehr als ~0,7 kg pro Woche, Bauch wird sichtbar weicher → −200 kcal, vor allem bei Fett/Süßem.</li><li>Einzelne Tage sind egal – entscheidend ist der Wochenschnitt.</li></ul></details>
       <details><summary>Trinken, Weihnachten, Supplements</summary>
         <ul><li><b>Trinken:</b> ~3 l am Tag, an Trainingstagen mehr. Urin hellgelb = passt.</li><li><b>Weihnachten:</b> genießen! Eiweiß trotzdem im Blick behalten, am nächsten Tag normal weiter – kein Ausgleichs-Hungern.</li><li><b>Kreatin:</b> 3–5 g täglich, das am besten belegte Supplement für Kraft und Sprints (optional).</li><li><b>Vitamin D:</b> im Winter oft niedrig – beim Hausarzt messen lassen, dann gezielt ergänzen.</li><li><b>Whey:</b> kein Muss, nur bequem, wenn du mit normalem Essen nicht auf dein Eiweiß kommst.</li></ul></details>
@@ -360,15 +370,22 @@ body.setupmode .tabbar,body.setupmode header{display:none}
     <h2 class="sec">Worauf es für dich ankommt</h2>
     <div class="know">
       <div class="card lead" id="leadCard"></div>
-      <div class="card"><h3>1 · Kraft</h3><p>Kniebeuge, Hüftstrecker und einbeinige Übungen. Winter: 2–3× pro Woche, in der Saison 1–2×. Schwer und sauber, 3–6 Wdh., Gewicht zügig hochdrücken.</p></div>
-      <div class="card"><h3>2 · Schnellkraft</h3><p>Sprünge, Kopfball-Sprünge, Medizinball-Slams. Wenige Wiederholungen, maximale Absicht, volle Pausen. Immer frisch, nie am Ende.</p></div>
-      <div class="card"><h3>3 · Schnelligkeit</h3><p>10–30-m-Sprints aus Stand, Rückwärtslauf und Drehung. Pro 10 m etwa 1 Min. Pause, 150–300 m Sprintstrecke pro Einheit. Wer müde sprintet, trainiert langsam.</p></div>
-      <div class="card"><h3>4 · Ausdauer</h3><p>4×4 Min. bei ~90 % der max. Herzfrequenz verbessert die Ausdauer von Fußballern deutlich. Dazu 1–2 lockere Läufe für Erholung und Grundlage.</p></div>
-      <div class="card"><h3>5 · Verletzungsschutz</h3><ul><li>Nordic Hamstring Curls: etwa halb so viele Oberschenkelverletzungen</li><li>Copenhagen Plank: deutlich weniger Leistenprobleme</li><li>Wackelbrett + Hop &amp; Stick: weniger Umknicken</li><li>Nach früheren Bänderverletzungen: im Fußball tapen oder eine Sprunggelenk-Bandage tragen – senkt das Risiko, erneut umzuknicken, deutlich</li></ul></div>
-      <div class="card"><h3>6 · Erholung &amp; Ernährung</h3><ul><li>8–9 h Schlaf</li><li>Kalorien und Eiweiß: deine Ziele stehen im Tab „Essen“</li><li>Eiweiß ~2 g pro kg Körpergewicht, 3–4 Mahlzeiten à ~40 g</li><li>Kohlenhydrate vor intensiven Tagen</li><li>Kreatin 3–5 g/Tag ist gut untersucht (optional)</li><li>Im Winter Vitamin D prüfen lassen</li></ul></div>
+      <div class="card fb"><h3>1 · Kraft</h3><p>Kniebeuge, Hüftstrecker und einbeinige Übungen. Winter: 2–3× pro Woche, in der Saison 1–2×. Schwer und sauber, 3–6 Wdh., Gewicht zügig hochdrücken.</p></div>
+      <div class="card fb"><h3>2 · Schnellkraft</h3><p>Sprünge, Kopfball-Sprünge, Medizinball-Slams. Wenige Wiederholungen, maximale Absicht, volle Pausen. Immer frisch, nie am Ende.</p></div>
+      <div class="card fb"><h3>3 · Schnelligkeit</h3><p>10–30-m-Sprints aus Stand, Rückwärtslauf und Drehung. Pro 10 m etwa 1 Min. Pause, 150–300 m Sprintstrecke pro Einheit. Wer müde sprintet, trainiert langsam.</p></div>
+      <div class="card fb"><h3>4 · Ausdauer</h3><p>4×4 Min. bei ~90 % der max. Herzfrequenz verbessert die Ausdauer von Fußballern deutlich. Dazu 1–2 lockere Läufe für Erholung und Grundlage.</p></div>
+      <div class="card fb"><h3>5 · Verletzungsschutz</h3><ul><li>Nordic Hamstring Curls: etwa halb so viele Oberschenkelverletzungen</li><li>Copenhagen Plank: deutlich weniger Leistenprobleme</li><li>Wackelbrett + Hop &amp; Stick: weniger Umknicken</li><li>Nach früheren Bänderverletzungen: im Fußball tapen oder eine Sprunggelenk-Bandage tragen – senkt das Risiko, erneut umzuknicken, deutlich</li></ul></div>
+      <div class="card fb"><h3>6 · Erholung &amp; Ernährung</h3><ul><li>8–9 h Schlaf</li><li>Kalorien und Eiweiß: deine Ziele stehen im Tab „Essen“</li><li>Eiweiß ~2 g pro kg Körpergewicht, 3–4 Mahlzeiten à ~40 g</li><li>Kohlenhydrate vor intensiven Tagen</li><li>Kreatin 3–5 g/Tag ist gut untersucht (optional)</li><li>Im Winter Vitamin D prüfen lassen</li></ul></div>
+      <div class="card fit"><h3>1 · Abnehmen</h3><ul><li>Entscheidend ist ein moderates Kaloriendefizit (ca. 300–500 kcal am Tag) – dein Ziel steht im Tab „Essen“.</li><li>Realistisch: 0,25–0,5 kg pro Woche. Die Waage schwankt täglich – nur der Wochenschnitt zählt.</li><li>Gezielt nur an den Oberschenkeln abnehmen geht nicht: Fett geht überall nach und nach weg. Krafttraining + Defizit formen die Beine.</li><li>Viel Eiweiß schützt die Muskeln und macht satt.</li></ul></div>
+      <div class="card fit"><h3>2 · Krafttraining</h3><p>Ganzkörper mit Fokus auf Po, Beinrückseite, Rücken und Schultern. Macht nicht „massig“, sondern straff – und erhöht deinen Grundumsatz. Steigere das Gewicht, sobald alle Sätze bei RPE ≤ 8 sauber klappen.</p></div>
+      <div class="card fit"><h3>3 · Joggen</h3><ul><li>Meist locker: Du kannst dich noch unterhalten.</li><li>Langsam steigern – höchstens etwa 10 % mehr Umfang pro Woche.</li><li>Knieschonend: weicher Untergrund, kurze Schritte, gute Schuhe, bei Schmerz Gehpausen.</li><li>Ab und zu kurze zügige Intervalle verbessern Ausdauer und Tempo.</li></ul></div>
+      <div class="card fit"><h3>4 · Beweglichkeit &amp; Spagat</h3><ul><li>Am besten täglich 10 Minuten, warm (nach dem Training oder nach dem Duschen).</li><li>Jede Position 30–60 s halten, ruhig atmen, nie in Schmerz.</li><li>Hüftbeuger, Beinrückseite und Adduktoren dehnen.</li><li>Fortschritt kommt in Wochen und Monaten – Abstand im Test-Tab messen.</li></ul></div>
+      <div class="card fit"><h3>5 · Handstand</h3><p>Braucht Schulterkraft (Schulterdrücken, Wandlauf), Rumpfspannung (Dead Bug, Hollow Hold) und warme Handgelenke. Erst mit dem Bauch zur Wand üben, Zeit langsam steigern.</p></div>
+      <div class="card fit"><h3>6 · Besser im Pilates</h3><p>Krafttraining für Rumpf, Po und Schultern gibt dir mehr Kontrolle am Reformer. Konzentriere dich dort auf saubere Ausführung und Atmung statt Tempo – Pilates zählt in deinem Plan als volle Einheit.</p></div>
+      <div class="card fit"><h3>7 · Alltag &amp; Erholung</h3><ul><li>8.000–10.000 Schritte am Tag verbrennen oft mehr als eine extra Einheit.</li><li>7–9 h Schlaf: Wer schlecht schläft, hat mehr Hunger.</li><li>Tagesform schwankt – an schwachen Tagen leichter trainieren ist okay.</li></ul></div>
       <div class="card"><h3>RPE – so schätzt du richtig</h3><p>Nach dem härtesten Satz: Wie viele saubere Wiederholungen wären noch gegangen? 0 = RPE 10 · 1 = 9 · 2 = 8 · 3 = 7 · 4+ = 6. Beim Laufen: 5–6 locker (reden möglich), 8–9 Intervalle, 10 Vollgas.</p></div>
       <div class="card"><h3>Progression</h3><p>Alle Sätze sauber bei RPE ≤ 8 → nächstes Mal steigern. Wdh. verfehlt oder RPE 9–10 → Gewicht halten. Alle 4–6 Wochen eine leichtere Woche.</p></div>
-      <div class="card"><h3>In der Saison (ab Februar)</h3><p>MD−4: Kraft schwer · MD−3: Kraft kurz + Sprünge · MD−2: kurze Sprints · MD−1: locker · Spiel · MD+1: Regeneration. Kraft nie ganz weglassen, sonst ist der Winter-Zuwachs nach 6–8 Wochen weg.</p></div>
+      <div class="card fb"><h3>In der Saison (ab Februar)</h3><p>MD−4: Kraft schwer · MD−3: Kraft kurz + Sprünge · MD−2: kurze Sprints · MD−1: locker · Spiel · MD+1: Regeneration. Kraft nie ganz weglassen, sonst ist der Winter-Zuwachs nach 6–8 Wochen weg.</p></div>
     </div>
   </div>
   </section>
@@ -441,6 +458,16 @@ const TIPS={
  "Seitheben":["Leicht vorgebeugt, Arme minimal gebeugt","Bis Schulterhöhe heben, Daumen leicht nach unten","Leichtes Gewicht, kein Schwung – brennen ist gewollt","lateral raise technik"],
  "Arm-Supersatz":["Bizeps-Curls: Ellbogen am Körper, langsam ablassen","Direkt danach Trizeps am Kabel: Ellbogen fixiert, unten ganz strecken","Ohne Pause zwischen den beiden Übungen, dann 60–90 s Pause","biceps triceps superset"],
  "Schulterdrücken Kurzhantel":["Sitzend, Rücken an der Lehne, Bauch fest","Hanteln von Kinnhöhe gerade nach oben","Nicht ins Hohlkreuz – lieber etwas leichter","seated dumbbell shoulder press"],
+ "Joggen":["Locker: Du kannst dich noch unterhalten","Kurze, leise Schritte, aufrechter Oberkörper","Bei Knieschmerz Gehpausen einbauen","joggen anfänger technik"],
+ "Reformer Pilates":["Saubere Ausführung vor Tempo","Atmung mit der Bewegung koppeln","Rumpf die ganze Zeit aktiv halten","reformer pilates basics"],
+ "Hip Thrust":["Oberer Rücken auf der Bank, Füße unter den Knien","Über die Fersen hochdrücken, oben 1 s Po anspannen","Kinn leicht zur Brust, kein Hohlkreuz","hip thrust technik"],
+ "Goblet Kniebeuge":["Hantel vor der Brust, Ellbogen nach unten","Knie folgen den Zehen, Fersen am Boden","Nur so tief, wie es schmerzfrei geht","goblet squat technik"],
+ "Kurzhantel Schulterdrücken":["Sitzend, Rippen unten, kein Hohlkreuz","Hanteln von Kinnhöhe gerade nach oben","Basis für den Handstand","dumbbell shoulder press"],
+ "Rudern am Kabel":["Brust raus, Schultern weg von den Ohren","Ellbogen nah am Körper nach hinten ziehen","Schulterblätter 1 s zusammenhalten","seated cable row"],
+ "Latzug":["Leicht nach hinten lehnen, Brust raus","Ellbogen Richtung Hüfte ziehen","Kontrolliert nach oben lassen","lat pulldown technik"],
+ "Dead Bug":["Unterer Rücken bleibt am Boden","Arm und gegenüberliegendes Bein langsam strecken","Ausatmen beim Strecken","dead bug exercise"],
+ "Terminal Knee Extension (Band)":["Band hinter dem Knie fixieren","Knie gegen den Zug langsam ganz strecken","Oben 1 s halten – stärkt das Knie","terminal knee extension"],
+ "Wandlauf-Position (Handstand-Vorbereitung)":["Bauch zur Wand, Hände schulterbreit","Mit den Füßen die Wand hochlaufen, nur so weit es sicher ist","Ellbogen gestreckt, Kopf zwischen den Armen","wall walk handstand"],
  "Lauf locker":["Tempo, bei dem du dich noch unterhalten kannst","Lieber langsamer als zu schnell","Ohne Uhr: durch die Nase atmen können","easy run"],
  "Lauf intensiv":["Gut aufwärmen, Steigerungen einbauen","Intervalle gleichmäßig – das letzte ist das schnellste","Sprints nur mit voller Pause","4x4 interval training"]
 };
@@ -857,11 +884,12 @@ $("fNext").addEventListener("click",()=>{if(S.fsel<TODAY){S.fsel=key(addD(fromKe
 // ---------- Profil ----------
 const accentOf=()=>P&&(P.farbe==="rosa"||(P.farbe!=="gruen"&&P.geschlecht==="w"))?"rose":"";
 const HM=()=>((P&&+P.groesse)||180)/100;
-const gainGoal=()=>!!(P&&(P.ziele||[]).includes("Muskelaufbau"));
+const gainGoal=()=>!!(P&&(P.ziele||[]).includes("Muskelaufbau")&&!(P.ziele||[]).includes("Abnehmen"));
 const loseGoal=()=>!!(P&&(P.ziele||[]).includes("Abnehmen"));
 function pShort(){if(!P)return "Sportler";return [P.alter&&P.alter+" Jahre",P.sport,P.position,(P.ziele||[]).length?"Ziele: "+(P.ziele||[]).join(", "):""].filter(Boolean).join(", ")}
 function profileText(){if(!P)return "keine Angaben";const f=(l,v)=>v?`${l}: ${v}`:"";return [f("Name",P.name),f("Alter",P.alter),f("Größe",P.groesse&&P.groesse+" cm"),f("Gewicht",P.gewicht&&P.gewicht+" kg"),f("Sport",P.sport),f("Position",P.position),f("Vereinstraining pro Woche",P.verein),f("Spieltag",P.spieltag),f("Ziele",(P.ziele||[]).join(", ")),f("Ziel-Details",P.zielText),f("Gym-Erfahrung",P.erfahrung),f("Kniebeuge",P.kniebeuge),f("Bankdrücken",P.bank),f("Klimmzüge",P.klimmzuege),f("Verletzungen/Beschwerden",P.verletzungen),f("Trainingsort",P.ort),f("Ausstattung fehlt",P.fehlt),f("Zuhause vorhanden",P.zuhause),f("Zeitraum",P.start&&P.ende&&P.start+" bis "+P.ende),f("Trainingstage pro Woche",P.tage),f("Bevorzugte Tage",(P.wtage||[]).join(", ")),f("Dauer pro Einheit",P.dauer&&P.dauer+" Min."),f("Abwesenheiten",P.urlaub),f("Uhr/Tracker",P.tracker),f("Ernährung",P.ernaehrung),f("Sonstiges",P.sonst)].filter(Boolean).join("; ")}
-const LEAD={iv:["Innenverteidiger in einem Satz","Du gewinnst Spiele mit Antritt auf 5–20 m, Sprungkraft im Kopfball und Robustheit im Zweikampf – Ausdauer brauchst du solide, aber nicht wie ein Achter. Deshalb ist Kraft die Basis von allem."],
+const isFb=()=>!P||/fu(ß|ss)ball|soccer/i.test(P.sport||"");
+const LEAD={fit:["Dein Weg zum Ziel","Krafttraining formt und erhält die Muskeln, Ausdauer und Alltagsbewegung verbrauchen Energie, Beweglichkeit kommt durch regelmäßiges Dehnen – und beim Abnehmen entscheidet vor allem die Ernährung. Kleine Schritte, jede Woche."],iv:["Innenverteidiger in einem Satz","Du gewinnst Spiele mit Antritt auf 5–20 m, Sprungkraft im Kopfball und Robustheit im Zweikampf – Ausdauer brauchst du solide, aber nicht wie ein Achter. Deshalb ist Kraft die Basis von allem."],
  def:["Was dein Sport verlangt","Im Fußball entscheiden Antritt, Richtungswechsel, Sprungkraft und Robustheit im Zweikampf – dazu eine solide Ausdauer, um bis zur letzten Minute wiederholt sprinten zu können. Kraft ist die Basis von allem."]};
 function applyProfile(){
   if(P&&P.start){START=fromKey(P.start);const end=P.ende?fromKey(P.ende):addD(START,48);NW=Math.max(1,Math.min(16,Math.ceil((Math.round((end-START)/864e5)+1)/7)))}
@@ -869,7 +897,9 @@ function applyProfile(){
   if(TODAY<key(START)||TODAY>key(addD(START,NW*7-1))){if(S.sel===TODAY)S.sel=key(START)}
   document.documentElement.dataset.accent=accentOf();
   $("hTitle").textContent=(P&&P.titel)||"Trainingsplan";$("hMeta").textContent=P?[P.name,P.position||P.sport].filter(Boolean).join(" · "):"";
-  const L=P&&/innenverteidig/i.test(P.position||"")?LEAD.iv:LEAD.def;$("leadCard").innerHTML=`<h3>${esc(L[0])}</h3><p>${esc(L[1])}</p>`;
+  document.body.classList.toggle("nofb",!isFb());document.body.classList.toggle("goal-lose",loseGoal());
+  $("chips").innerHTML=(isFb()?["Ich habe heute nur 30 Minuten","Mir tut gerade etwas weh","Wie mache ich Nordics richtig?","Was esse ich vor dem Training?"]:["Ich habe heute nur 30 Minuten","Mir tut gerade etwas weh","Wie werde ich beweglicher für den Spagat?","Wie nehme ich ab, ohne zu hungern?"]).map(t=>`<button>${esc(t)}</button>`).join("");
+  const L=!isFb()?LEAD.fit:P&&/innenverteidig/i.test(P.position||"")?LEAD.iv:LEAD.def;$("leadCard").innerHTML=`<h3>${esc(L[0])}</h3><p>${esc(L[1])}</p>`;
   const T=targets(TODAY),TR={...T},w=(weightStats()?weightStats().last.kg:(P&&P.gewicht))||80;
   $("goalTxt").innerHTML=`<ul><li><b>Kalorien:</b> ~${fmt((P&&P.kcalTrain)||3000)} kcal an Trainingstagen, ~${fmt((P&&P.kcalRest)||2700)} an Ruhetagen${gainGoal()?" – ein leichter Überschuss für Muskelaufbau ohne viel Fett":loseGoal()?" – ein moderates Defizit, damit du Fett verlierst und Kraft behältst":""}.</li><li><b>Eiweiß:</b> ~${dez((P&&P.proteinKg)||2)} g pro kg Körpergewicht (bei dir ~${fmt(TR.p)} g). Baustoff für die Muskeln – das wichtigste Ziel.</li><li><b>Fett:</b> ~0,9 g/kg (~${fmt(TR.f)} g).</li><li><b>Kohlenhydrate:</b> der Rest – dein Treibstoff für Sprints, Sprünge und schwere Sätze.</li><li>Trainingstag oder Ruhetag kommt automatisch aus deinem Plan, das Eiweiß aus deinem Gewicht (${esc(dez(w))} kg).</li></ul>`;
 }
@@ -915,7 +945,8 @@ $("v-setup").addEventListener("submit",async e=>{e.preventDefault();const st=STE
   const q={...S.q},num2=x=>{const v=parseFloat(String(x||"").replace(",","."));return isNaN(v)?null:v};
   const prof={name:String(q.name||"").trim(),alter:num2(q.alter),groesse:num2(q.groesse),gewicht:num2(q.gewicht),geschlecht:q.geschlecht||"m",sport:q.sport||"",position:q.position||"",verein:q.verein||"",spieltag:q.spieltag||"",ziele:q.ziele||[],zielText:q.zielText||"",erfahrung:q.erfahrung||"",kniebeuge:q.kniebeuge||"",bank:q.bank||"",klimmzuege:q.klimmzuege||"",verletzungen:q.verletzungen||"",ort:q.ort||"",fehlt:q.fehlt||"",zuhause:q.zuhause||"",start:q.start,ende:q.ende,tage:q.tage||"3",wtage:q.wtage||[],dauer:q.dauer||"60",urlaub:q.urlaub||"",tracker:q.tracker||"",ernaehrung:q.ernaehrung||"",sonst:q.sonst||"",titel:"Trainingsplan",proteinKg:2,status:"neu",created:new Date().toISOString(),...calcKcal(q)};
   try{await profRef.set(prof);
-    const T=[["sprint10","10-m-Sprint (Antritt)","s",true],["sprint30","30-m-Sprint","s",true],["jump","Jump & Reach","cm",false],["broad","Standweitsprung","cm",false],["run3k","3.000-m-Lauf","s",true],["pushups","Liegestütze max.","Wdh.",false],["plank","Plank max.","s",false],["pistol","Einbein-Kniebeuge auf Bank (schwächere Seite)","Wdh.",false]];
+    const fb=/fu(ß|ss)ball|soccer/i.test(prof.sport||"");
+    const T=!fb?[["pushups","Liegestütze max. (Variante notieren)","Wdh.",false],["plank","Plank max.","s",false],["run2k","2-km-Lauf","s",true],["squat_bw","Kniebeugen in 60 s (Körpergewicht)","Wdh.",false],["reach","Rumpfbeuge (Fingerspitzen zum Boden)","cm",false],["hang","Toter Hang","s",false]]:[["sprint10","10-m-Sprint (Antritt)","s",true],["sprint30","30-m-Sprint","s",true],["jump","Jump & Reach","cm",false],["broad","Standweitsprung","cm",false],["run3k","3.000-m-Lauf","s",true],["pushups","Liegestütze max.","Wdh.",false],["plank","Plank max.","s",false],["pistol","Einbein-Kniebeuge auf Bank (schwächere Seite)","Wdh.",false]];
     for(let i=0;i<T.length;i++){const [id,n,u,l]=T[i];await col("tests").doc(id).set({name:n,unit:u,lower:l,order:i,base:null,re:null})}
     if(prof.gewicht)await col("weight").doc(TODAY).set({date:TODAY,kg:prof.gewicht});
     try{localStorage.removeItem("wp-q")}catch(_){}
