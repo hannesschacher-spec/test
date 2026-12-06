@@ -11,7 +11,8 @@
    COLOUR mist-sage ground #e9ede4, paper cards #f7f8f3, moss #3d5a47, sage #a9bdae, apricot #d9825b — always light
    TYPE Manrope (headings, figures) + Inter
    LAYOUT laptop/iPad: header + week rail; today (left, wide) | coach, weight, week, season (right). phone: header, coach, today, rest; bottom tab bar */
-:root{color-scheme:light;--bg:#e9ede4;--paper:#f7f8f3;--surf:#eef1ea;--surf2:#dfe5da;--ink:#1f2b24;--mut:#68766d;--line:#d5dcd0;--moss:#3d5a47;--moss2:#4f705a;--onmoss:#f1f5ef;--sage:#a9bdae;--apri:#d9825b;--apribg:#f6e6db;--good:#3d7a55}
+:root{color-scheme:light;--bg:#e9ede4;--paper:#f7f8f3;--surf:#eef1ea;--surf2:#dfe5da;--ink:#1f2b24;--mut:#68766d;--line:#d5dcd0;--moss:#3d5a47;--moss2:#4f705a;--onmoss:#f1f5ef;--sage:#a9bdae;--apri:#d9825b;--apribg:#f6e6db;--good:#3d7a55;--tabbg:rgba(247,248,243,.9)}
+:root[data-accent=rose]{--bg:#f3e8ed;--paper:#fdf8fa;--surf:#f7edf1;--surf2:#ecd9e1;--ink:#2d1f26;--mut:#7b6871;--line:#e7d4dc;--moss:#a23e6b;--moss2:#c05b88;--onmoss:#fff4f8;--sage:#e7b3c8;--apri:#d9825b;--apribg:#f9e6dc;--tabbg:rgba(253,248,250,.9)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg)}
 body{color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
@@ -94,7 +95,7 @@ input:focus,select:focus{outline:2px solid var(--sage);outline-offset:0}
 .wt .big{font-size:30px;font-weight:800}
 .wform{display:flex;gap:8px;margin-top:12px}
 .wform input{max-width:8em}
-.tabbar{position:fixed;left:0;right:0;bottom:0;background:rgba(247,248,243,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px max(4vw,10px) calc(8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;z-index:5}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--tabbg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px max(4vw,10px) calc(8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;z-index:5}
 .tabbar div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;width:100%;max-width:640px}
 .tabbar button{font:600 12.5px Inter;border:0;background:none;color:var(--mut);padding:7px 2px;border-radius:12px;cursor:pointer;display:grid;justify-items:center;gap:3px}
 .tabbar svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -854,6 +855,7 @@ $("fPrev").addEventListener("click",()=>{S.fsel=key(addD(fromKey(S.fsel),-1));re
 $("fNext").addEventListener("click",()=>{if(S.fsel<TODAY){S.fsel=key(addD(fromKey(S.fsel),1));renderEssen()}});
 
 // ---------- Profil ----------
+const accentOf=()=>P&&(P.farbe==="rosa"||(P.farbe!=="gruen"&&P.geschlecht==="w"))?"rose":"";
 const HM=()=>((P&&+P.groesse)||180)/100;
 const gainGoal=()=>!!(P&&(P.ziele||[]).includes("Muskelaufbau"));
 const loseGoal=()=>!!(P&&(P.ziele||[]).includes("Abnehmen"));
@@ -865,6 +867,7 @@ function applyProfile(){
   if(P&&P.start){START=fromKey(P.start);const end=P.ende?fromKey(P.ende):addD(START,48);NW=Math.max(1,Math.min(16,Math.ceil((Math.round((end-START)/864e5)+1)/7)))}
   const pw=Object.keys(S.plan).map(k=>+k.replace("w","")).filter(n=>n>0);if(pw.length)NW=Math.max(NW,Math.max(...pw));
   if(TODAY<key(START)||TODAY>key(addD(START,NW*7-1))){if(S.sel===TODAY)S.sel=key(START)}
+  document.documentElement.dataset.accent=accentOf();
   $("hTitle").textContent=(P&&P.titel)||"Trainingsplan";$("hMeta").textContent=P?[P.name,P.position||P.sport].filter(Boolean).join(" · "):"";
   const L=P&&/innenverteidig/i.test(P.position||"")?LEAD.iv:LEAD.def;$("leadCard").innerHTML=`<h3>${esc(L[0])}</h3><p>${esc(L[1])}</p>`;
   const T=targets(TODAY),TR={...T},w=(weightStats()?weightStats().last.kg:(P&&P.gewicht))||80;
@@ -988,10 +991,11 @@ function renderSettings(){const el=$("v-settings");if(!P){el.innerHTML="";return
   const rows=[["Name",P.name],["Alter",P.alter],["Größe",P.groesse&&P.groesse+" cm"],["Sport",[P.sport,P.position].filter(Boolean).join(" · ")],["Ziele",(P.ziele||[]).join(", ")],["Zeitraum",P.start&&P.ende&&short(P.start)+" – "+short(P.ende)],["Trainingstage",P.tage&&P.tage+" pro Woche"],["Verletzungen",P.verletzungen],["Ausstattung",[P.ort,P.fehlt&&"fehlt: "+P.fehlt].filter(Boolean).join(" · ")]].filter(r=>r[1]);
   el.innerHTML=`<div class="narrow"><h2 class="sec">Einstellungen</h2>
   <div class="card"><div class="setrow"><div class="t"><b>Sparmodus</b><span>Spart Claude-Kontingent: keine Fotos beim Essen, der Coach antwortet kürzer und schneller. Empfohlen im kostenlosen Tarif.</span></div><button class="sw ${spar()?"on":""}" id="swSpar" aria-label="Sparmodus" aria-pressed="${spar()}" ${S.canWrite?"":"disabled"}></button></div>
+  <div class="setrow"><div class="t"><b>Farbe</b><span>Standard: Grün, bei weiblichem Profil Rosa.</span></div><div class="mchips" style="margin:0">${[["gruen","Grün"],["rosa","Rosa"]].map(([v,l])=>`<button type="button" class="${(accentOf()==="rose")===(v==="rosa")?"on":""}" data-farbe="${v}" ${S.canWrite?"":"disabled"}>${l}</button>`).join("")}</div></div>
   <div class="setrow"><div class="t"><b>KI-Status</b><span>${aiOff()?`Kontingent aufgebraucht – pausiert bis ca. ${hhmm(S.limitUntil)} Uhr`:"Bereit"}</span></div>${aiOff()?'<button class="btn sm" data-aireset>Wieder freigeben</button>':""}</div></div>
   <h3 class="sub">Ernährungsziele</h3><div class="card"><form class="gform" id="sGoals" style="margin:0"><div class="enums"><label>kcal Trainingstag<input name="kt" inputmode="numeric" value="${P.kcalTrain||""}"></label><label>kcal Ruhetag<input name="kr" inputmode="numeric" value="${P.kcalRest||""}"></label><label>Eiweiß g/kg<input name="pk" inputmode="decimal" value="${esc(dez(P.proteinKg||2))}"></label></div><div class="btns"><button class="btn sm pri">Speichern</button></div></form></div>
   <h3 class="sub">Dein Profil</h3><div class="card"><div class="pfl">${rows.map(([a,b])=>`<span>${esc(a)}</span><span>${esc(b)}</span>`).join("")}</div><p class="note" style="margin:14px 0 0">Änderungen wie neue Beschwerden oder andere Trainingstage schreibst du am einfachsten dem Coach – er passt den Plan direkt an.</p></div></div>`}
-$("v-settings").addEventListener("click",async e=>{if(e.target.id==="swSpar"){try{await profRef.update({spar:!spar()});toast(spar()?"Sparmodus aus":"Sparmodus an")}catch(_){toast("Speichern fehlgeschlagen")}}});
+$("v-settings").addEventListener("click",async e=>{const fb=e.target.closest("[data-farbe]");if(fb){try{await profRef.update({farbe:fb.dataset.farbe})}catch(_){toast("Speichern fehlgeschlagen")}return}if(e.target.id==="swSpar"){try{await profRef.update({spar:!spar()});toast(spar()?"Sparmodus aus":"Sparmodus an")}catch(_){toast("Speichern fehlgeschlagen")}}});
 $("v-settings").addEventListener("submit",async e=>{e.preventDefault();const fd=new FormData(e.target),kt=num(fd.get("kt")),kr=num(fd.get("kr")),pk=num(fd.get("pk"));
   if(!kt||!kr||kt<1200||kr<1200||kt>6000||kr>6000){toast("Bitte realistische Kalorienwerte eingeben");return}
   document.activeElement&&document.activeElement.blur();try{await profRef.update({kcalTrain:Math.round(kt),kcalRest:Math.round(kr),proteinKg:pk&&pk>=1&&pk<=3?pk:2});toast("Ziele gespeichert ✓")}catch(_){toast("Speichern fehlgeschlagen")}});
