@@ -226,6 +226,15 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:14px}
 .chk-list{margin:6px 0 0;padding-left:18px;font-size:14.5px}.chk-list li{margin:3px 0}
 .swap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px 8px;font-size:14px;margin-top:6px;align-items:center}
 .swap .a{color:var(--mut);text-decoration:line-through}.swap .b{color:var(--moss);font-weight:600}
+.favhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--mut);font-weight:600;margin:2px 0 6px}
+.favhd button{border:0;background:none;color:var(--mut);font:600 13px Inter;cursor:pointer;padding:0}
+.favs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fchip{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--paper);border-radius:99px;overflow:hidden;max-width:100%}
+.fchip button{border:0;background:none;font:500 14px Inter;color:var(--ink);padding:7px 11px;cursor:pointer;text-align:left;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.fchip button.k{color:var(--mut);font-size:12.5px;padding-left:0}
+.fchip button.s{border-left:1px solid var(--line);color:var(--apri);padding:7px 10px}
+.fchip.fav{border-color:var(--sage);background:var(--surf)}
+.fchip button.x{border-left:1px solid var(--line);color:var(--apri);padding:7px 10px}
 .wk7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:90px;margin-top:6px}
 .wk7 div{display:grid;gap:4px;justify-items:center;font-size:11.5px;color:var(--mut);height:100%;align-content:end}
 .wk7 i{display:block;width:70%;border-radius:6px 6px 2px 2px;background:var(--sage)}
@@ -328,7 +337,7 @@ body.setupmode .tabbar,body.setupmode header{display:none}
     <div class="segc" data-segc="essen"><button data-s="tagebuch">Tagebuch</button><button data-s="ideen">Ideen</button><button data-s="guide">Guide</button></div>
     <div data-pane="essen:tagebuch"><div class="fgrid"><div style="display:grid;gap:16px"><div class="card" id="fSum"></div>
         <div class="card">
-          <div class="ct">Essen eintragen</div><div class="aibanner" id="fAI" hidden></div>
+          <div class="ct">Essen eintragen</div><div class="aibanner" id="fAI" hidden></div><div id="fFavs"></div>
           <form id="fForm"><textarea class="ftext" id="fText" placeholder="Schreib einfach, was du gegessen hast – z. B. 3 Eier, 1 Scheibe Vollkornbrot, 1 Banane"></textarea>
           <div class="photo" id="fPhoto" hidden><div class="phead"><label class="btn sm" for="fFile"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto aufnehmen oder wählen</label><input type="file" id="fFile" accept="image/*" hidden></div><div id="fPhPrev"></div></div>
           <div class="mchips" id="fMeal"></div>
@@ -779,7 +788,7 @@ $("askBtn").addEventListener("click",()=>{tab("coach");window.scrollTo({top:0});
 S.food={};S.fsel=TODAY;S.sugg=null;let fbusy=false;
 const MEALS=["Frühstück","Mittag","Abend","Snack"];
 S.meal=(()=>{const h=new Date().getHours();return h<10?"Frühstück":h<15?"Mittag":h<21?"Abend":"Snack"})();
-function isTrain(k){const d=days()[k];return !!d&&(d.items||[]).some(i=>i.kind==="kraft"||i.kind==="lauf")}
+function isTrain(k){const d=days()[k];return (!!d&&(d.items||[]).some(i=>i.kind==="kraft"||i.kind==="lauf"))||logsOn(k).some(l=>l.type==="kraft"||l.type==="lauf")}
 function targets(k){const ws=weightStats(),w=ws?ws.last.kg:((P&&P.gewicht)||80),train=isTrain(k),kcal=train?((P&&P.kcalTrain)||3000):((P&&P.kcalRest)||2700),p=Math.round(w*((P&&P.proteinKg)||2)),f=Math.round(w*0.9);return {kcal,p,f,c:Math.max(0,Math.round((kcal-p*4-f*9)/4)),train}}
 function totals(k){const t={kcal:0,p:0,c:0,f:0};((S.food[k]&&S.food[k].entries)||[]).forEach(x=>(x.items||[]).forEach(i=>{t.kcal+=+i.kcal||0;t.p+=+i.p||0;t.c+=+i.c||0;t.f+=+i.f||0}));return t}
 const fmt=n=>Math.round(n).toLocaleString("de-DE");
@@ -794,7 +803,7 @@ function renderEssen(){
   const sum=xs=>xs.reduce((a,x)=>{(x.items||[]).forEach(i=>{a.kcal+=+i.kcal||0;a.p+=+i.p||0;a.c+=+i.c||0;a.f+=+i.f||0});return a},{kcal:0,p:0,c:0,f:0});
   if(!($("fMeals").contains(document.activeElement)&&document.activeElement.matches("input")))$("fMeals").innerHTML=e.length?MEALS.filter(m=>e.some(x=>x.meal===m)).map(m=>{const xs=e.filter(x=>x.meal===m),ms=sum(xs);
     return `<div class="meal"><div class="mh"><b>${m}</b><span>${fmt(ms.kcal)} kcal · ${fmt(ms.p)} g Eiweiß</span></div>${xs.map(x=>{const s=sum([x]);
-      return `<details class="fe" data-fid="${esc(x.id)}" ${S.fopen===x.id?"open":""}><summary><span class="t">${esc(x.text)}</span><span class="k">${fmt(s.kcal)} kcal</span></summary><div class="body">${(x.items||[]).map(i=>`<div class="it"><span>${esc(i.name)}${i.menge?` <em>· ${esc(i.menge)}</em>`:""}</span><span class="n">${fmt(+i.kcal||0)} kcal</span></div>`).join("")}<div class="mac"><span>Eiweiß ${fmt(s.p)} g</span><span>Kohlenh. ${fmt(s.c)} g</span><span>Fett ${fmt(s.f)} g</span></div>${S.canWrite?(S.fedit===x.id?editHtml(x):`<div class="eacts"><button class="del" data-fedit="${esc(x.id)}">Werte korrigieren</button><button class="del" data-fdel="${esc(x.id)}">Eintrag löschen</button></div>`):""}</div></details>`}).join("")}</div>`}).join(""):'<div class="note">Noch nichts eingetragen.</div>';
+      return `<details class="fe" data-fid="${esc(x.id)}" ${S.fopen===x.id?"open":""}><summary><span class="t">${esc(x.text)}</span><span class="k">${fmt(s.kcal)} kcal</span></summary><div class="body">${(x.items||[]).map(i=>`<div class="it"><span>${esc(i.name)}${i.menge?` <em>· ${esc(i.menge)}</em>`:""}</span><span class="n">${fmt(+i.kcal||0)} kcal</span></div>`).join("")}<div class="mac"><span>Eiweiß ${fmt(s.p)} g</span><span>Kohlenh. ${fmt(s.c)} g</span><span>Fett ${fmt(s.f)} g</span></div>${S.canWrite?(S.fedit===x.id?editHtml(x):`<div class="eacts"><button class="del" data-fsave="${esc(x.id)}">★ Als Favorit</button><button class="del" data-fedit="${esc(x.id)}">Werte korrigieren</button><button class="del" data-fdel="${esc(x.id)}">Eintrag löschen</button></div>`):""}</div></details>`}).join("")}</div>`}).join(""):'<div class="note">Noch nichts eingetragen.</div>';
   if(document.activeElement?.id!=="fTT")renderCtx();
   if(document.activeElement!==$("fPantry"))$("fPantry").value=S.pantry||"";
   if(!(S.sugg&&S.sugg.k===k))$("fSugList").innerHTML="";
@@ -805,7 +814,7 @@ function renderEssen(){
   let w="";const mx=Math.max(3600,...[...Array(7)].map((_,i)=>totals(key(addD(fromKey(TODAY),i-6))).kcal));
   for(let i=6;i>=0;i--){const kk=key(addD(fromKey(TODAY),-i)),tt=totals(kk),TT=targets(kk);w+=`<div title="${esc(short(kk))}: ${fmt(tt.kcal)} kcal, ${fmt(tt.p)} g Eiweiß"><i class="${tt.kcal>=TT.kcal*0.95?"ok":""}" style="height:${Math.max(3,tt.kcal/mx*70)}px"></i><span class="pdot ${tt.p>=TT.p*0.95?"ok":""}"></span>${WD[fromKey(kk).getDay()]}</div>`}
   $("fWeek").innerHTML=w;
-  $("fAdd").textContent=fbusy?"Wird berechnet …":"Eintragen";renderNutri();renderCheck();renderAI();
+  $("fAdd").textContent=fbusy?"Wird berechnet …":"Eintragen";renderFavs();renderNutri();renderCheck();renderAI();
 }
 async function saveFood(k,entries){await dref("food/"+k).set({date:k,entries})}
 async function addFood(text,meal){
@@ -867,21 +876,21 @@ $("fText").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.is
 $("fMeal").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b){S.meal=b.dataset.m;renderEssen()}});
 $("fSug").addEventListener("click",suggest);
 // Kontext für Vorschläge: Uhrzeit + Training
-S.tstate={};S.ttime={};
+S.tstate={};try{S.ttime=JSON.parse(localStorage.getItem("wp-ttime")||"{}")||{}}catch(_){S.ttime={}}
 function slotFor(h){return h<5?"Spätsnack":h<10?"Frühstück":h<11.5?"Vormittags-Snack":h<14.5?"Mittagessen":h<17.5?"Nachmittags-Snack":h<21?"Abendessen":"Spätsnack"}
-function trainAuto(){const d=days()[TODAY],work=d?(d.items||[]).filter(i=>i.kind==="kraft"||i.kind==="lauf"):[];if(!work.length)return "keins";return logsOn(TODAY).some(l=>work.some(i=>i.u===l.exercise))?"danach":"kommt"}
+function trainAuto(){const d=days()[TODAY],work=d?(d.items||[]).filter(i=>i.kind==="kraft"||i.kind==="lauf"):[];if(logsOn(TODAY).some(l=>l.type==="kraft"||l.type==="lauf"||work.some(i=>i.u===l.exercise)))return "danach";return work.length?"kommt":"keins"}
 function trainInfo(){const d=days()[TODAY],st=S.tstate[TODAY]||trainAuto(),tt=S.ttime[TODAY]||"",now=new Date(),h=now.getHours()+now.getMinutes()/60;let diff=null;
   if(st==="kommt"&&tt){const [a,b]=tt.split(":").map(Number);diff=a+b/60-h}
   const name=d&&(d.items||[]).some(i=>i.kind==="kraft"||i.kind==="lauf")?d.einheit:"Training";
-  let desc=st==="keins"?"Heute kein Training (Ruhetag).":st==="danach"?`Training (${name}) ist heute schon erledigt – jetzt Regeneration.`:diff!=null?(diff>0?`Training (${name}) startet in ca. ${diff<1?Math.round(diff*60)+" Minuten":dez(diff.toFixed(1))+" Stunden"} (um ${tt} Uhr).`:`Training (${name}) läuft gerade oder ist gerade vorbei (geplant ${tt} Uhr) – Regeneration.`):`Training (${name}) kommt heute noch, Uhrzeit unbekannt.`;
+  let desc=st==="keins"?"Heute kein Training (Ruhetag).":st==="danach"?`Training${name&&name!=="Training"?` (${name})`:""} ist heute schon erledigt – jetzt Regeneration.`:diff!=null?(diff>0?`Training${name&&name!=="Training"?` (${name})`:""} startet in ca. ${diff<1?Math.round(diff*60)+" Minuten":dez(diff.toFixed(1))+" Stunden"} (um ${tt} Uhr).`:`Training${name&&name!=="Training"?` (${name})`:""} läuft gerade oder ist gerade vorbei (geplant ${tt} Uhr) – Regeneration.`):`Training${name&&name!=="Training"?` (${name})`:""} kommt heute noch, Uhrzeit unbekannt.`;
   return {st,tt,diff,desc,now:pad(now.getHours())+":"+pad(now.getMinutes()),slot:slotFor(h)}}
 function renderCtx(){const I=trainInfo();
-  $("fCtx").innerHTML=`<div class="now">Jetzt ${I.now} Uhr · passend: ${esc(I.slot)}</div><div>${esc(I.desc)}</div><div class="mchips" id="fTS">${[["kommt","Training kommt noch"],["danach","Schon trainiert"],["keins","Kein Training"]].map(([v,l])=>`<button type="button" class="${I.st===v?"on":""}" data-ts="${v}">${l}</button>`).join("")}</div>${I.st==="kommt"?`<label class="note" style="display:block;margin-top:8px">Training um <input type="time" id="fTT" value="${esc(I.tt)}"></label>`:""}`}
+  $("fCtx").innerHTML=`<div class="now">Jetzt ${I.now} Uhr · passend: ${esc(I.slot)}</div><div>${esc(I.desc)}${S.tstate[TODAY]?"":` <span class="note">(automatisch aus deinen Einträgen erkannt)</span>`}</div>${I.st==="kommt"&&!I.tt?`<div class="note" style="margin-top:4px;color:var(--apri)">Wann trainierst du? Uhrzeit unten eintragen – dann passen die Vorschläge genauer.</div>`:""}<div class="mchips" id="fTS">${[["kommt","Training kommt noch"],["danach","Schon trainiert"],["keins","Kein Training"]].map(([v,l])=>`<button type="button" class="${I.st===v?"on":""}" data-ts="${v}">${l}</button>`).join("")}</div>${I.st==="kommt"?`<label class="note" style="display:block;margin-top:8px">Training um <input type="time" id="fTT" value="${esc(I.tt)}"></label>`:""}`}
 function cleanSug(s){return {titel:String(s&&s.titel||""),zutaten:String(s&&s.zutaten||""),zeit:String(s&&s.zeit||""),schritte:Array.isArray(s&&s.schritte)?s.schritte.slice(0,8).map(x=>String(x)):[],kcal:+(s&&s.kcal)||0,p:+(s&&s.p)||0,warum:String(s&&s.warum||"")}}
 let pantryT=null;function savePantry(v){if(v===S.pantry)return;S.pantry=v;clearTimeout(pantryT);pantryT=setTimeout(()=>{db&&dref("kitchen/main").set({vorrat:v}).catch(()=>{})},600)}
 $("fPantry").addEventListener("change",e=>savePantry(e.target.value.trim().slice(0,500)));
 $("fCtx").addEventListener("click",e=>{const b=e.target.closest("[data-ts]");if(!b)return;S.tstate[TODAY]=b.dataset.ts;renderCtx()});
-$("fCtx").addEventListener("change",e=>{if(e.target.id==="fTT"){S.ttime[TODAY]=e.target.value;renderCtx()}});
+$("fCtx").addEventListener("change",e=>{if(e.target.id==="fTT"){S.ttime[TODAY]=e.target.value;try{localStorage.setItem("wp-ttime",JSON.stringify({[TODAY]:e.target.value}))}catch(_){}renderCtx()}});
 $("fMeals").addEventListener("toggle",e=>{if(e.target.matches(".fe")){if(e.target.open)S.fopen=e.target.dataset.fid;else if(S.fopen===e.target.dataset.fid)S.fopen=null}},true);
 async function adjust(i,missing){
   const s=S.sugg.list[i];if(!s||s.busy||!missing.trim())return;s.busy=true;renderEssen();
@@ -924,6 +933,28 @@ async function runCheck(){if(S.checkBusy||!sampleFn||!sampleFn.json||aiOff())ret
     if(!c.fazit)throw 0;S.check=c;await dref("nutri/check").set(c)}catch(e){toast("Analyse hat nicht geklappt – bitte später nochmal")}
   S.checkBusy=false;renderCheck()}
 $("fCheck").addEventListener("click",e=>{if(e.target.id==="chkGo")runCheck()});
+// ---------- Favoriten ----------
+S.favs=[];S.favEdit=false;
+const fkcal=f=>Math.round((f.items||[]).reduce((a,i)=>a+(+i.kcal||0),0));
+const normN=n=>String(n||"").toLowerCase().replace(/\(.*?\)/g,"").replace(/[^a-zäöüß0-9 ]/g," ").replace(/\s+/g," ").trim();
+function frequent(){const cnt={},last={},fav=new Set(S.favs.flatMap(f=>(f.items||[]).length===1?[normN(f.items[0].name)]:[]));
+  Object.keys(S.food).filter(k=>k>=key(addD(fromKey(TODAY),-45))).sort().forEach(k=>((S.food[k].entries)||[]).forEach(x=>(x.items||[]).forEach(i=>{const n=normN(i.name);if(!n||(+i.kcal||0)<40)return;cnt[n]=(cnt[n]||0)+1;last[n]=i})));
+  return Object.keys(cnt).filter(n=>cnt[n]>=3&&!fav.has(n)).sort((a,b)=>cnt[b]-cnt[a]).slice(0,6).map(n=>({n,c:cnt[n],i:last[n]}))}
+function renderFavs(){const fr=frequent(),can=S.canWrite;let h="";
+  h+=`<div class="favhd"><span>★ Favoriten – antippen zum Eintragen</span>${S.favs.length&&can?`<button type="button" id="favEd">${S.favEdit?"Fertig":"Bearbeiten"}</button>`:""}</div>`;
+  h+=S.favs.length?`<div class="favs">${S.favs.map(f=>`<span class="fchip fav"><button type="button" data-flog="${esc(f.id)}" title="${esc(f.name)}">${esc(f.name)}</button><button type="button" class="k" data-flog="${esc(f.id)}">${fkcal(f)} kcal</button>${S.favEdit?`<button type="button" class="x" data-fdelfav="${esc(f.id)}" aria-label="Favorit entfernen">✕</button>`:""}</span>`).join("")}</div>`:`<p class="note" style="margin:0 0 10px">Noch keine Favoriten. Speichere einen Eintrag mit „★ Als Favorit“ oder nimm einen Vorschlag unten.</p>`;
+  if(fr.length)h+=`<div class="favhd"><span>Häufig gegessen</span></div><div class="favs">${fr.map((x,ix)=>`<span class="fchip"><button type="button" data-frq="${ix}" title="${esc(x.i.name)}">${esc(x.i.name)}</button><button type="button" class="k" data-frq="${ix}">${Math.round(+x.i.kcal||0)} kcal</button>${can?`<button type="button" class="s" data-fpin="${ix}" aria-label="Als Favorit merken">☆</button>`:""}</span>`).join("")}</div>`;
+  $("fFavs").innerHTML=h;$("fFavs").frq=fr}
+async function saveFavs(list){S.favs=list;renderFavs();try{await dref("favs/main").set({list})}catch(_){toast("Speichern fehlgeschlagen")}}
+function addFav(name,items){const id="f"+Date.now().toString(36);const clean=(items||[]).map(i=>({...i}));if(S.favs.some(f=>f.name===name)){toast("Ist schon ein Favorit");return}saveFavs([...S.favs,{id,name:String(name).slice(0,60),items:clean}].slice(-30));toast("★ Als Favorit gespeichert")}
+async function logItems(name,items){const k=S.fsel;if(!S.canWrite)return;try{await saveFood(k,[...((S.food[k]&&S.food[k].entries)||[]),{id:Date.now().toString(36),meal:S.meal,text:name,items:(items||[]).map(i=>({...i})),ts:new Date().toISOString(),fav:true}]);toast(`Eingetragen: ${name} · ${Math.round((items||[]).reduce((a,i)=>a+(+i.kcal||0),0))} kcal`)}catch(_){toast("Speichern fehlgeschlagen")}}
+$("fFavs").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.id==="favEd"){S.favEdit=!S.favEdit;renderFavs();return}
+  if(t.dataset.fdelfav){saveFavs(S.favs.filter(f=>f.id!==t.dataset.fdelfav));return}
+  if(t.dataset.flog&&!S.favEdit){const f=S.favs.find(x=>x.id===t.dataset.flog);if(f)logItems("★ "+f.name,f.items);return}
+  const fr=$("fFavs").frq||[];
+  if(t.dataset.fpin){const x=fr[+t.dataset.fpin];if(x)addFav(x.i.name+(x.i.menge?" – "+String(x.i.menge).replace(/\s*\(.*?\)/g,""):""),[x.i]);return}
+  if(t.dataset.frq){const x=fr[+t.dataset.frq];if(x)logItems(x.i.name,[x.i])}});
 function editHtml(x){return `<form class="fedit" data-fe="${esc(x.id)}">${(x.items||[]).map((i,j)=>{const g0=gOf(i.menge);return `<div class="erow"><input name="n${j}" value="${esc(i.name)}" aria-label="Name"><div class="enums"><label>Menge (g)<input name="g${j}" inputmode="decimal" value="${g0??""}" placeholder="${esc(i.menge||"g")}" data-j="${j}" data-g0="${g0??""}" data-b="${[+i.kcal||0,+i.p||0,+i.c||0,+i.f||0].join(",")}"></label><label>kcal<input name="k${j}" inputmode="numeric" value="${+i.kcal||0}"></label><label>Eiweiß<input name="p${j}" inputmode="numeric" value="${+i.p||0}"></label><label>Kohlenh.<input name="c${j}" inputmode="numeric" value="${+i.c||0}"></label><label>Fett<input name="f${j}" inputmode="numeric" value="${+i.f||0}"></label></div></div>`}).join("")}<p class="note" style="margin:0">Menge ändern rechnet die Werte automatisch um.</p><div class="btns"><button class="btn sm pri">Speichern</button><button type="button" class="btn sm" data-fecancel>Abbrechen</button></div></form>`}
 $("fMeals").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,id=f.dataset.fe,k=S.fsel,fd=new FormData(f),en=((S.food[k]&&S.food[k].entries)||[]);
   const ne=en.map(x=>x.id!==id?x:{...x,items:(x.items||[]).map((i,j)=>({...i,name:String(fd.get("n"+j)||i.name).slice(0,80),menge:num(fd.get("g"+j))!=null?dez(num(fd.get("g"+j)))+" g":i.menge,m:(i.m&&num(fd.get("g"+j))&&gOf(i.menge))?scaleM(i.m,num(fd.get("g"+j))/gOf(i.menge)):i.m,kcal:Math.max(0,Math.round(num(fd.get("k"+j))??i.kcal)),p:Math.max(0,Math.round(num(fd.get("p"+j))??i.p)),c:Math.max(0,Math.round(num(fd.get("c"+j))??i.c)),f:Math.max(0,Math.round(num(fd.get("f"+j))??i.f))})),korrigiert:true});
@@ -933,7 +964,7 @@ $("fSum").addEventListener("click",e=>{if(e.target.id==="gEdit"){S.gedit=true;re
 $("fSum").addEventListener("submit",async e=>{e.preventDefault();const fd=new FormData(e.target),kt=num(fd.get("kt")),kr=num(fd.get("kr")),pk=num(fd.get("pk"));
   if(!kt||!kr||kt<1200||kr<1200||kt>6000||kr>6000){toast("Bitte realistische Kalorienwerte eingeben");return}
   document.activeElement&&document.activeElement.blur();S.gedit=false;try{await profRef.update({kcalTrain:Math.round(kt),kcalRest:Math.round(kr),proteinKg:pk&&pk>=1&&pk<=3?pk:2});toast("Ziele gespeichert ✓")}catch(_){toast("Speichern fehlgeschlagen")}});
-$("fMeals").addEventListener("click",async e=>{if(e.target.dataset.fedit){S.fedit=e.target.dataset.fedit;S.fopen=S.fedit;renderEssen();return}if(e.target.dataset.fecancel!==undefined){S.fedit=null;renderEssen();return}const b=e.target.closest("[data-fdel]");if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Sicher?";b.style.color="var(--apri)";return}
+$("fMeals").addEventListener("click",async e=>{if(e.target.dataset.fsave){const x=((S.food[S.fsel]&&S.food[S.fsel].entries)||[]).find(y=>y.id===e.target.dataset.fsave);if(x)addFav((x.items||[]).length===1?x.items[0].name+(x.items[0].menge?" – "+String(x.items[0].menge).replace(/\s*\(.*?\)/g,""):""):String(x.text).replace(/^★\s*/,"").slice(0,60),x.items);return}if(e.target.dataset.fedit){S.fedit=e.target.dataset.fedit;S.fopen=S.fedit;renderEssen();return}if(e.target.dataset.fecancel!==undefined){S.fedit=null;renderEssen();return}const b=e.target.closest("[data-fdel]");if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Sicher?";b.style.color="var(--apri)";return}
   const k=S.fsel;try{await saveFood(k,((S.food[k]&&S.food[k].entries)||[]).filter(x=>x.id!==b.dataset.fdel))}catch(_){toast("Löschen fehlgeschlagen")}});
 $("fPrev").addEventListener("click",()=>{S.fsel=key(addD(fromKey(S.fsel),-1));renderEssen()});
 $("fNext").addEventListener("click",()=>{if(S.fsel<TODAY){S.fsel=key(addD(fromKey(S.fsel),1));renderEssen()}});
@@ -1120,6 +1151,7 @@ render();
   col("logs").onSnapshot(s=>{S.logs=s.docs.map(d=>({...d.data(),id:d.id}));render()},fail);
   col("briefings").orderBy("date","desc").limit(10).onSnapshot(s=>{S.brief={};s.docs.forEach(d=>{const x=d.data();S.brief[x.date]=x});renderCoach()},fail);
   col("weight").onSnapshot(s=>{S.weight=s.docs.map(d=>d.data()).filter(x=>typeof x.kg==="number");renderSide();if(on("fort","stats"))renderVerlauf()},fail);
+  dref("favs/main").onSnapshot(s=>{S.favs=s.exists?(s.data().list||[]):[];if(S.tab==="essen")renderFavs()},fail);
   dref("nutri/check").onSnapshot(s=>{S.check=s.exists?s.data():null;if(S.tab==="essen")renderCheck()},fail);
   dref("kitchen/main").onSnapshot(s=>{if(s.exists){S.pantry=String(s.data().vorrat||"");if(S.tab==="essen")renderEssen()}},fail);
   col("food").onSnapshot(s=>{S.food={};s.docs.forEach(d=>{const x=d.data();S.food[x.date||d.id]=x});if(S.tab==="essen")renderEssen()},fail);
