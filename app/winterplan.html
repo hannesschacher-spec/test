@@ -226,6 +226,8 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:14px}
 .chk-list{margin:6px 0 0;padding-left:18px;font-size:14.5px}.chk-list li{margin:3px 0}
 .swap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px 8px;font-size:14px;margin-top:6px;align-items:center}
 .swap .a{color:var(--mut);text-decoration:line-through}.swap .b{color:var(--moss);font-weight:600}
+.favtog{display:flex;justify-content:space-between;align-items:center;width:100%;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:600 14.5px Inter;border-radius:12px;padding:10px 14px;cursor:pointer;margin-bottom:10px}
+.favtog span{color:var(--mut)}
 .favhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--mut);font-weight:600;margin:2px 0 6px}
 .favhd button{border:0;background:none;color:var(--mut);font:600 13px Inter;cursor:pointer;padding:0}
 .favs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
@@ -940,15 +942,14 @@ const normN=n=>String(n||"").toLowerCase().replace(/\(.*?\)/g,"").replace(/[^a-z
 function frequent(){const cnt={},last={},fav=new Set(S.favs.flatMap(f=>(f.items||[]).length===1?[normN(f.items[0].name)]:[]));
   Object.keys(S.food).filter(k=>k>=key(addD(fromKey(TODAY),-45))).sort().forEach(k=>((S.food[k].entries)||[]).forEach(x=>(x.items||[]).forEach(i=>{const n=normN(i.name);if(!n||(+i.kcal||0)<40)return;cnt[n]=(cnt[n]||0)+1;last[n]=i})));
   return Object.keys(cnt).filter(n=>cnt[n]>=3&&!fav.has(n)).sort((a,b)=>cnt[b]-cnt[a]).slice(0,6).map(n=>({n,c:cnt[n],i:last[n]}))}
-function renderFavs(){const fr=frequent(),can=S.canWrite;let h="";
-  h+=`<div class="favhd"><span>★ Favoriten – antippen zum Eintragen</span>${S.favs.length&&can?`<button type="button" id="favEd">${S.favEdit?"Fertig":"Bearbeiten"}</button>`:""}</div>`;
-  h+=S.favs.length?`<div class="favs">${S.favs.map(f=>`<span class="fchip fav"><button type="button" data-flog="${esc(f.id)}" title="${esc(f.name)}">${esc(f.name)}</button><button type="button" class="k" data-flog="${esc(f.id)}">${fkcal(f)} kcal</button>${S.favEdit?`<button type="button" class="x" data-fdelfav="${esc(f.id)}" aria-label="Favorit entfernen">✕</button>`:""}</span>`).join("")}</div>`:`<p class="note" style="margin:0 0 10px">Noch keine Favoriten. Speichere einen Eintrag mit „★ Als Favorit“ oder nimm einen Vorschlag unten.</p>`;
-  if(fr.length)h+=`<div class="favhd"><span>Häufig gegessen</span></div><div class="favs">${fr.map((x,ix)=>`<span class="fchip"><button type="button" data-frq="${ix}" title="${esc(x.i.name)}">${esc(x.i.name)}</button><button type="button" class="k" data-frq="${ix}">${Math.round(+x.i.kcal||0)} kcal</button>${can?`<button type="button" class="s" data-fpin="${ix}" aria-label="Als Favorit merken">☆</button>`:""}</span>`).join("")}</div>`;
-  $("fFavs").innerHTML=h;$("fFavs").frq=fr}
+function renderFavs(){const can=S.canWrite,n=S.favs.length;let h=`<button type="button" class="favtog" id="favTog" aria-expanded="${!!S.favOpen}">★ Favoriten${n?` (${n})`:""}<span>${S.favOpen?"▾":"▸"}</span></button>`;
+  if(S.favOpen){h+=n?`<div class="favs" style="margin-top:8px">${S.favs.map(f=>`<span class="fchip fav"><button type="button" data-flog="${esc(f.id)}" title="${esc(f.name)}">${esc(f.name)}</button><button type="button" class="k" data-flog="${esc(f.id)}">${fkcal(f)} kcal</button>${S.favEdit?`<button type="button" class="x" data-fdelfav="${esc(f.id)}" aria-label="Favorit entfernen">✕</button>`:""}</span>`).join("")}</div><div class="favhd"><span>Antippen zum Eintragen</span>${can?`<button type="button" id="favEd">${S.favEdit?"Fertig":"Bearbeiten"}</button>`:""}</div>`:`<p class="note" style="margin:8px 0 10px">Noch keine Favoriten. Speichere einen Eintrag unter „Heute gegessen“ mit „★ Als Favorit“.</p>`}
+  $("fFavs").innerHTML=h}
 async function saveFavs(list){S.favs=list;renderFavs();try{await dref("favs/main").set({list})}catch(_){toast("Speichern fehlgeschlagen")}}
 function addFav(name,items){const id="f"+Date.now().toString(36);const clean=(items||[]).map(i=>({...i}));if(S.favs.some(f=>f.name===name)){toast("Ist schon ein Favorit");return}saveFavs([...S.favs,{id,name:String(name).slice(0,60),items:clean}].slice(-30));toast("★ Als Favorit gespeichert")}
 async function logItems(name,items){const k=S.fsel;if(!S.canWrite)return;try{await saveFood(k,[...((S.food[k]&&S.food[k].entries)||[]),{id:Date.now().toString(36),meal:S.meal,text:name,items:(items||[]).map(i=>({...i})),ts:new Date().toISOString(),fav:true}]);toast(`Eingetragen: ${name} · ${Math.round((items||[]).reduce((a,i)=>a+(+i.kcal||0),0))} kcal`)}catch(_){toast("Speichern fehlgeschlagen")}}
 $("fFavs").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.id==="favTog"){S.favOpen=!S.favOpen;if(!S.favOpen)S.favEdit=false;renderFavs();return}
   if(t.id==="favEd"){S.favEdit=!S.favEdit;renderFavs();return}
   if(t.dataset.fdelfav){saveFavs(S.favs.filter(f=>f.id!==t.dataset.fdelfav));return}
   if(t.dataset.flog&&!S.favEdit){const f=S.favs.find(x=>x.id===t.dataset.flog);if(f)logItems("★ "+f.name,f.items);return}
