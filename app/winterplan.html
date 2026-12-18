@@ -32,6 +32,7 @@ h1{font-size:clamp(30px,4vw,40px);font-weight:800;color:var(--moss)}
 .coach{background:linear-gradient(160deg,var(--moss2),var(--moss));color:var(--onmoss);border-radius:20px;padding:20px 22px}
 .coach h3{font-size:14px;font-weight:700;opacity:.8;margin-bottom:8px}
 .coach p{margin:0;white-space:pre-wrap;font-size:15.5px;line-height:1.6}
+.coach .kw{font-weight:800;font-family:Manrope}.coach .kw-b{color:#ffd2b8}
 .ask{margin-top:14px;background:rgba(255,255,255,.14);color:var(--onmoss);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:8px 14px;font:600 14px Inter;cursor:pointer}
 .side{display:grid;gap:16px}
 .dayhd{display:flex;align-items:center;gap:10px;margin-bottom:4px}
@@ -524,7 +525,7 @@ function renderCoach(){
   const b=S.brief[TODAY]||Object.values(S.brief).sort((a,b)=>a.date<b.date?1:-1)[0];
   if(!S.loaded){$("coachP").textContent="Lädt …";return}
   if(!b){$("coachH").textContent="Coach";$("coachP").textContent="Jeden Morgen gegen 6:45 Uhr steht hier, was heute wichtig ist.";return}
-  $("coachH").textContent=b.date===TODAY?"Coach · heute":"Coach · "+short(b.date);$("coachP").textContent=b.text||"";
+  $("coachH").textContent=b.date===TODAY?"Coach · heute":"Coach · "+short(b.date);$("coachP").innerHTML=esc(b.text||"").replace(/(^|\n)\s*(Gut|Besser|Heute|Ernährung):/g,(m,a,w)=>`${a}<b class="kw kw-${w==="Besser"?"b":"g"}">${w}:</b>`);
 }
 function weightStats(){const w=[...S.weight].sort((a,b)=>a.date<b.date?-1:1);if(!w.length)return null;const last=w[w.length-1];const ref=[...w].reverse().find(x=>dayIdx(last.date)-dayIdx(x.date)>=13);const rate=ref?(last.kg-ref.kg)/((dayIdx(last.date)-dayIdx(ref.date))/7):null;return {w,last,rate}}
 function renderWeight(){
